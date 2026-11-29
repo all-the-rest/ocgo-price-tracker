@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-26T02:58:17.366Z",
+  "fetchedAt": "2026-11-29T05:03:38.515Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1324,10 +1324,10 @@
     },
     {
       "name": "Gemini 4 Argon",
-      "tier": "50% off",
-      "input": 2,
-      "output": 10,
-      "cachedRead": 0.1,
+      "tier": null,
+      "input": 4,
+      "output": 20,
+      "cachedRead": 0.2,
       "cachedWrite": null,
       "usage": {
         "go": 30,
