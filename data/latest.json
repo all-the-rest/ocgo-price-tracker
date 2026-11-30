@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-30T09:01:56.781Z",
+  "fetchedAt": "2026-11-30T17:02:52.850Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -994,44 +994,6 @@
       "provider": "MiniMax"
     },
     {
-      "name": "Step 5 Preview",
-      "tier": null,
-      "input": 1,
-      "output": 2.7,
-      "cachedRead": 0.1,
-      "cachedWrite": null,
-      "usage": {
-        "go": 15,
-        "go-plus": 60,
-        "go-teams": 20
-      },
-      "pattern": {
-        "input": 800,
-        "cachedRead": 50000,
-        "output": 162
-      },
-      "capabilities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ],
-        "reasoning": true,
-        "toolCall": true
-      },
-      "privacy": {
-        "training": false,
-        "retentionDays": true,
-        "validUntil": null
-      },
-      "contextWindow": 1000000,
-      "id": "opencode-go/step-5-preview",
-      "provider": "StepFun"
-    },
-    {
       "name": "Beam Free",
       "tier": null,
       "input": 0,
@@ -1362,39 +1324,6 @@
       "provider": "Tencent"
     },
     {
-      "name": "Hy4 flash Free",
-      "tier": null,
-      "input": 0,
-      "output": 0,
-      "cachedRead": 0,
-      "cachedWrite": 0,
-      "usage": {
-        "go": null,
-        "go-plus": null,
-        "go-teams": null
-      },
-      "pattern": null,
-      "capabilities": {
-        "input": [
-          "text",
-          "image"
-        ],
-        "output": [
-          "text"
-        ],
-        "reasoning": true,
-        "toolCall": true
-      },
-      "privacy": {
-        "training": false,
-        "retentionDays": true,
-        "validUntil": null
-      },
-      "contextWindow": 1048576,
-      "id": "opencode-go/hy4-flash-free",
-      "provider": "Hy Flash Free"
-    },
-    {
       "name": "Qwen4 Max",
       "tier": null,
       "input": 1.5,
@@ -1471,18 +1400,22 @@
       "provider": "Meituan"
     },
     {
-      "name": "HungerG Free",
+      "name": "Step 5",
       "tier": null,
-      "input": 0,
-      "output": 0,
-      "cachedRead": 0,
-      "cachedWrite": 0,
+      "input": 1,
+      "output": 2.7,
+      "cachedRead": 0.1,
+      "cachedWrite": null,
       "usage": {
-        "go": null,
-        "go-plus": null,
-        "go-teams": null
+        "go": 15,
+        "go-plus": 60,
+        "go-teams": 20
       },
-      "pattern": null,
+      "pattern": {
+        "input": 800,
+        "cachedRead": 50000,
+        "output": 162
+      },
       "capabilities": {
         "input": [
           "text",
@@ -1497,11 +1430,12 @@
       },
       "privacy": {
         "training": false,
+        "retentionDays": true,
         "validUntil": null
       },
       "contextWindow": 1000000,
-      "id": "opencode-go/hungerg-free",
-      "provider": null
+      "id": "opencode-go/step-5",
+      "provider": "Step"
     },
     {
       "name": "Jev 1.14",
@@ -1706,6 +1640,43 @@
       "contextWindow": 8192,
       "id": null,
       "provider": "Google"
+    },
+    {
+      "name": "Hy4 flash",
+      "tier": null,
+      "input": 0.07,
+      "output": 0.281,
+      "cachedRead": 0.003,
+      "cachedWrite": null,
+      "usage": {
+        "go": 100,
+        "go-plus": 200,
+        "go-teams": 105
+      },
+      "pattern": {
+        "input": 800,
+        "cachedRead": 50000,
+        "output": 162
+      },
+      "capabilities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ],
+        "reasoning": true,
+        "toolCall": true
+      },
+      "privacy": {
+        "training": false,
+        "retentionDays": true,
+        "validUntil": null
+      },
+      "contextWindow": 1048576,
+      "id": "opencode-go/hy4-flash",
+      "provider": "Tencent"
     }
   ],
   "freeModels": [
