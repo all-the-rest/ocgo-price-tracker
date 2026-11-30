@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-30T17:02:52.850Z",
+  "fetchedAt": "2026-11-30T19:07:25.343Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1435,7 +1435,7 @@
       },
       "contextWindow": 1000000,
       "id": "opencode-go/step-5",
-      "provider": "Step"
+      "provider": "StepFun"
     },
     {
       "name": "Jev 1.14",
@@ -1786,7 +1786,7 @@
       },
       "contextWindow": 1048576,
       "provider": "Hy Flash Free",
-      "fullId": "opencode-go/hy4-flash-free",
+      "fullId": "opencode/hy4-flash-free",
       "name": "Hy4 flash Free",
       "privacy": {
         "training": false,
