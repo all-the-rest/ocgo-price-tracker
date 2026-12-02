@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-30T19:07:25.343Z",
+  "fetchedAt": "2026-12-02T05:07:56.615Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -994,38 +994,6 @@
       "provider": "MiniMax"
     },
     {
-      "name": "Beam Free",
-      "tier": null,
-      "input": 0,
-      "output": 0,
-      "cachedRead": 0,
-      "cachedWrite": 0,
-      "usage": {
-        "go": null,
-        "go-plus": null,
-        "go-teams": null
-      },
-      "pattern": null,
-      "capabilities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ],
-        "reasoning": true,
-        "toolCall": true
-      },
-      "privacy": {
-        "training": false,
-        "retentionDays": 30,
-        "validUntil": null
-      },
-      "contextWindow": 1048576,
-      "id": "opencode-go/beam-free",
-      "provider": "Beam Free"
-    },
-    {
       "name": "Qwen3.8 Max",
       "tier": null,
       "input": 2,
@@ -1254,9 +1222,9 @@
       "cachedRead": 0.2,
       "cachedWrite": null,
       "usage": {
-        "go": 30,
-        "go-plus": 120,
-        "go-teams": 35
+        "go": 15,
+        "go-plus": 60,
+        "go-teams": 20
       },
       "pattern": {
         "input": 800,
@@ -1677,12 +1645,20 @@
       "contextWindow": 1048576,
       "id": "opencode-go/hy4-flash",
       "provider": "Tencent"
-    }
-  ],
-  "freeModels": [
+    },
     {
-      "id": "beam-free",
-      "availableFrom": "2026-10-16",
+      "name": "Beam Contributor",
+      "tier": null,
+      "input": 0,
+      "output": 0,
+      "cachedRead": 0,
+      "cachedWrite": 0,
+      "usage": {
+        "go": null,
+        "go-plus": null,
+        "go-teams": null
+      },
+      "pattern": null,
       "capabilities": {
         "input": [
           "text"
@@ -1693,15 +1669,17 @@
         "reasoning": true,
         "toolCall": true
       },
-      "contextWindow": 1048576,
-      "provider": "Beam Free",
-      "fullId": "opencode-go/beam-free",
-      "name": "Beam Free",
       "privacy": {
         "training": true,
+        "retentionDays": 30,
         "validUntil": null
-      }
-    },
+      },
+      "contextWindow": 1048576,
+      "id": "opencode-go/beam-contributor",
+      "provider": "Beam"
+    }
+  ],
+  "freeModels": [
     {
       "id": "big-pickle",
       "availableFrom": "2026-08-05",
