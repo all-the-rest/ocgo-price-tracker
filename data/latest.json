@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-03T17:05:17.873Z",
+  "fetchedAt": "2026-12-05T02:34:27.377Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1710,6 +1710,7 @@
       },
       "privacy": {
         "training": false,
+        "retentionDays": true,
         "validUntil": null
       },
       "contextWindow": 1000000,
@@ -1746,6 +1747,7 @@
       },
       "privacy": {
         "training": false,
+        "retentionDays": true,
         "validUntil": null
       },
       "contextWindow": 1000000,
@@ -1973,6 +1975,30 @@
       }
     },
     {
+      "id": "subq-savant-1.4-free",
+      "availableFrom": "2026-12-05",
+      "capabilities": {
+        "input": [
+          "text",
+          "image",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ],
+        "reasoning": true,
+        "toolCall": true
+      },
+      "contextWindow": 4194304,
+      "provider": "Subq Savant",
+      "fullId": "opencode/subq-savant-1.4-free",
+      "name": "SubQ Savant 1.4 Free",
+      "privacy": {
+        "training": true,
+        "validUntil": null
+      }
+    },
+    {
       "id": "tidepool-alpha-free",
       "availableFrom": "2026-11-22",
       "capabilities": {
@@ -1989,6 +2015,32 @@
       "provider": null,
       "fullId": "opencode/tidepool-alpha-free",
       "name": "Tidepool Alpha Free",
+      "privacy": {
+        "training": true,
+        "validUntil": null
+      }
+    },
+    {
+      "id": "tinsel-alpha-free",
+      "availableFrom": "2026-12-05",
+      "capabilities": {
+        "input": [
+          "text",
+          "image",
+          "video",
+          "audio",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ],
+        "reasoning": true,
+        "toolCall": true
+      },
+      "contextWindow": 1048576,
+      "provider": null,
+      "fullId": "opencode/tinsel-alpha-free",
+      "name": "Tinsel Alpha Free",
       "privacy": {
         "training": true,
         "validUntil": null
