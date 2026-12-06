@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-05T02:34:27.377Z",
+  "fetchedAt": "2026-12-06T01:50:07.299Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1753,6 +1753,40 @@
       "contextWindow": 1000000,
       "id": "opencode-go/minimax-m4",
       "provider": "MiniMax"
+    },
+    {
+      "name": "SubQ Savant 1.4 Free",
+      "tier": null,
+      "input": 0,
+      "output": 0,
+      "cachedRead": 0,
+      "cachedWrite": 0,
+      "usage": {
+        "go": null,
+        "go-plus": null,
+        "go-teams": null
+      },
+      "pattern": null,
+      "capabilities": {
+        "input": [
+          "text",
+          "image",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ],
+        "reasoning": true,
+        "toolCall": true
+      },
+      "privacy": {
+        "training": false,
+        "retentionDays": false,
+        "validUntil": null
+      },
+      "contextWindow": 4194304,
+      "id": "opencode-go/subq-savant-1.4-free",
+      "provider": "Subq Savant"
     }
   ],
   "freeModels": [
@@ -1991,7 +2025,7 @@
       },
       "contextWindow": 4194304,
       "provider": "Subq Savant",
-      "fullId": "opencode/subq-savant-1.4-free",
+      "fullId": "opencode-go/subq-savant-1.4-free",
       "name": "SubQ Savant 1.4 Free",
       "privacy": {
         "training": true,
