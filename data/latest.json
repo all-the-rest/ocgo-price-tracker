@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-07T05:01:10.537Z",
+  "fetchedAt": "2026-12-07T11:08:39.185Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -690,42 +690,6 @@
       "contextWindow": 1000000,
       "id": "opencode-go/claude-haiku-5-5",
       "provider": "Claude Haiku"
-    },
-    {
-      "name": "Hy3",
-      "tier": null,
-      "input": 0.14,
-      "output": 0.58,
-      "cachedRead": 0.035,
-      "cachedWrite": null,
-      "usage": {
-        "go": 60,
-        "go-plus": 240,
-        "go-teams": 65
-      },
-      "pattern": {
-        "input": 800,
-        "cachedRead": 50000,
-        "output": 162
-      },
-      "capabilities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ],
-        "reasoning": true,
-        "toolCall": true
-      },
-      "privacy": {
-        "training": false,
-        "retentionDays": true,
-        "validUntil": null
-      },
-      "contextWindow": 256000,
-      "id": "opencode-go/hy3",
-      "provider": "Tencent"
     },
     {
       "name": "Kimi K3",
