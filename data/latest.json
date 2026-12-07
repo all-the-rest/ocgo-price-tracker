@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-07T11:08:39.185Z",
+  "fetchedAt": "2026-12-07T17:02:38.743Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1303,9 +1303,9 @@
       "cachedRead": 0.1,
       "cachedWrite": null,
       "usage": {
-        "go": 15,
-        "go-plus": 60,
-        "go-teams": 20
+        "go": 60,
+        "go-plus": 180,
+        "go-teams": 65
       },
       "pattern": {
         "input": 800,
