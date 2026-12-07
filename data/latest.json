@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-06T01:50:07.299Z",
+  "fetchedAt": "2026-12-07T05:01:10.537Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -725,42 +725,6 @@
       },
       "contextWindow": 256000,
       "id": "opencode-go/hy3",
-      "provider": "Tencent"
-    },
-    {
-      "name": "Hy4 preview",
-      "tier": null,
-      "input": 0.834,
-      "output": 2.501,
-      "cachedRead": 0.042,
-      "cachedWrite": null,
-      "usage": {
-        "go": 30,
-        "go-plus": 120,
-        "go-teams": 35
-      },
-      "pattern": {
-        "input": 800,
-        "cachedRead": 50000,
-        "output": 162
-      },
-      "capabilities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ],
-        "reasoning": true,
-        "toolCall": true
-      },
-      "privacy": {
-        "training": false,
-        "retentionDays": true,
-        "validUntil": null
-      },
-      "contextWindow": 1048576,
-      "id": "opencode-go/hy4-preview",
       "provider": "Tencent"
     },
     {
