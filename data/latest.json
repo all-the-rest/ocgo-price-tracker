@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-07T17:02:38.743Z",
+  "fetchedAt": "2026-12-08T19:09:03.352Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1870,6 +1870,31 @@
       }
     },
     {
+      "id": "muse-ember-1.1-free",
+      "availableFrom": "2026-12-08",
+      "capabilities": {
+        "input": [
+          "text",
+          "image",
+          "video",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ],
+        "reasoning": true,
+        "toolCall": true
+      },
+      "contextWindow": 1048576,
+      "provider": "Muse Ember Free",
+      "fullId": "opencode/muse-ember-1.1-free",
+      "name": "Muse Ember 1.1 Free",
+      "privacy": {
+        "training": true,
+        "validUntil": null
+      }
+    },
+    {
       "id": "nemotron-3.5-lightning-free",
       "availableFrom": "2026-08-11",
       "capabilities": {
@@ -1977,32 +2002,6 @@
       "provider": null,
       "fullId": "opencode/tidepool-alpha-free",
       "name": "Tidepool Alpha Free",
-      "privacy": {
-        "training": true,
-        "validUntil": null
-      }
-    },
-    {
-      "id": "tinsel-alpha-free",
-      "availableFrom": "2026-12-05",
-      "capabilities": {
-        "input": [
-          "text",
-          "image",
-          "video",
-          "audio",
-          "pdf"
-        ],
-        "output": [
-          "text"
-        ],
-        "reasoning": true,
-        "toolCall": true
-      },
-      "contextWindow": 1048576,
-      "provider": null,
-      "fullId": "opencode/tinsel-alpha-free",
-      "name": "Tinsel Alpha Free",
       "privacy": {
         "training": true,
         "validUntil": null
