@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-08T19:09:03.352Z",
+  "fetchedAt": "2026-12-09T07:06:36.840Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1715,6 +1715,40 @@
       "contextWindow": 4194304,
       "id": "opencode-go/subq-savant-1.4-free",
       "provider": "Subq Savant"
+    },
+    {
+      "name": "Muse Ember 1.1 Free",
+      "tier": null,
+      "input": 0,
+      "output": 0,
+      "cachedRead": 0,
+      "cachedWrite": 0,
+      "usage": {
+        "go": null,
+        "go-plus": null,
+        "go-teams": null
+      },
+      "pattern": null,
+      "capabilities": {
+        "input": [
+          "text",
+          "image",
+          "video",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ],
+        "reasoning": true,
+        "toolCall": true
+      },
+      "privacy": {
+        "training": false,
+        "validUntil": null
+      },
+      "contextWindow": 1048576,
+      "id": "opencode-go/muse-ember-1.1-free",
+      "provider": "Muse Ember Free"
     }
   ],
   "freeModels": [
@@ -1887,7 +1921,7 @@
       },
       "contextWindow": 1048576,
       "provider": "Muse Ember Free",
-      "fullId": "opencode/muse-ember-1.1-free",
+      "fullId": "opencode-go/muse-ember-1.1-free",
       "name": "Muse Ember 1.1 Free",
       "privacy": {
         "training": true,
