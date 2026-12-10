@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-09T07:06:36.840Z",
+  "fetchedAt": "2026-12-10T05:06:39.715Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1744,6 +1744,7 @@
       },
       "privacy": {
         "training": false,
+        "retentionDays": 30,
         "validUntil": null
       },
       "contextWindow": 1048576,
@@ -1799,8 +1800,8 @@
       }
     },
     {
-      "id": "flint-40b-free",
-      "availableFrom": "2026-10-21",
+      "id": "flint-v1.1-free",
+      "availableFrom": "2026-12-10",
       "capabilities": {
         "input": [
           "text"
@@ -1813,8 +1814,8 @@
       },
       "contextWindow": 262144,
       "provider": "Flint Free",
-      "fullId": "opencode/flint-40b-free",
-      "name": "Flint 40B Free",
+      "fullId": "opencode/flint-v1.1-free",
+      "name": "Flint 1.1 Free",
       "privacy": {
         "training": true,
         "validUntil": null
