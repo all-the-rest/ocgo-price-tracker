@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-14T17:00:37.909Z",
+  "fetchedAt": "2026-12-14T19:02:31.787Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1663,7 +1663,8 @@
       "capabilities": {
         "input": [
           "text",
-          "image"
+          "image",
+          "video"
         ],
         "output": [
           "text"
