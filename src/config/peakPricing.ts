@@ -1,12 +1,12 @@
 /**
- * Peak-/Off-Peak-Auswertung (datengetrieben, Spezifikation §2).
+ * Peak-/Off-Peak-Auswertung (datengetrieben, `PeakRuleSchema`/`SnapshotSchema`).
  *
  * Früher standen Wochentags-Scope und Wochenend-Regel hier hartkodiert
  * (`weekendOffPeakDaysBeijing`, `effectiveFromMs`). Jetzt kommt alles aus den
  * Daten (`peakRules` + `holidayCalendars` in `data/latest.json`); dieses Modul
  * ist die **eine** Quelle der Auswertung — die Komponenten rendern nur.
  *
- * Harte Regeln (Spezifikation §2):
+ * Harte Regeln (`isPeakAt`/`nextTransition`):
  * - Wochentag und Feiertags-Datum werden **immer in `rule.timezone`** gebildet,
  *   nie in der Browser-Zone (sonst verschiebt sich „chinesischer Feiertag" je
  *   nach Aufrufer).
@@ -133,7 +133,7 @@ function inPeakWindow(rule: PeakRule, nowMs: number): boolean {
 }
 
 /**
- * Ist `nowMs` gemäß `rule` Peak? (Spezifikation §2)
+ * Ist `nowMs` gemäß `rule` Peak?
  * 1. Feiertag (in `rule.timezone`) → Off-Peak
  * 2. Wochentag in `peak.days` UND UTC-Stunde in einem Fenster → Peak
  * 3. sonst Off-Peak

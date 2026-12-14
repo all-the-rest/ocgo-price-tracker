@@ -1,4 +1,4 @@
-// Auswertungslogik der Peak-Regeln (Spezifikation §2). Läuft durch denselben
+// Auswertungslogik der Peak-Regeln (`isPeakAt`/`nextTransition`). Läuft durch denselben
 // Vite-SSR-Build wie die Tabellen-/Share-Tests → ein fehlender Export bricht
 // den Build und damit diesen Test rot, statt erst im Browser aufzufallen.
 import { test, before } from "node:test";

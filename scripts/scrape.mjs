@@ -541,17 +541,15 @@ const PATTERN_FALLBACKS = {
  * bricht die zod-Prüfung („Preise ohne pattern") den GANZEN Lauf rot — ein
  * unvollständig ausgerolltes Modell blockierte damit alle Preis-Updates der
  * übrigen Katalogzeilen. Rangfolge: dokumentiertes Muster (`parsePatterns`) >
- * Familien-Fallback (`PATTERN_FALLBACKS`) > dieser Default. Kostenlose Zeilen
- * (Unlimited, Preise 0) bleiben bewusst OHNE Muster — dort ist „kein Muster"
- * korrekt, die Kosten pro Anfrage sind $0,00.
+ * Familien-Fallback (`PATTERN_FALLBACKS`) > dieser Default. Ob ein Muster
+ * erforderlich ist, richtet sich nach den Preisen (`isPricedRow`), nicht nach
+ * der Usage-Map: unbegrenzte Nutzung bedeutet nicht automatisch Preis 0.
  */
 const DEFAULT_PATTERN = { input: 800, cachedRead: 50000, output: 162 };
 
 /**
- * Hat die Tabellenzeile einen Token-Preis? Kostenlose Zeilen („Free"/"-",
- * Preise 0) gelten als preislos — für sie ist „kein Muster" korrekt und das
- * Default-Muster darf nicht greifen. Die Nutzung sagt darüber nichts aus: eine
- * Zeile kann Preis 0 und eine begrenzte Nutzung gleichzeitig haben.
+ * Hat die Zeile einen positiven Token-Preis? Entscheidend sind input/output/
+ * cachedRead; Usage (einschließlich unbegrenzt/null) bestimmt das nicht.
  */
 function isPricedRow(m) {
   return [m.input, m.output, m.cachedRead].some((v) => v !== null && v > 0);
@@ -1197,9 +1195,10 @@ const MONTH_LOOKUP = {
 };
 
 /**
- * Wochentags-Scope der Peak-Regel (Spezifikation §3). Liefert die ISO-Tage
- * (1..7) oder `null`, wenn die Notiz keinen Scope nennt — der Aufrufer bricht
- * dann rot ab (kein stiller Fallback).
+ * Legacy-HTML-Fixture-Parser: extrahiert den Wochentags-Scope aus einer Peak-
+ * Notiz. Liefert ISO-Tage (1..7) oder `null`, wenn die Notiz keinen Scope nennt;
+ * der Aufrufer bricht statt eines stillen Fallbacks ab. Aktuelle API-Regeln
+ * mappen `utc_days` in `buildModelsFromApi` direkt auf UTC.
  */
 export function parseWeekdayScope(text) {
   // Zuerst die bündigen Begriffe: sie sind eindeutiger als ein Bereich.
@@ -1233,10 +1232,11 @@ export function parseWeekendScope(text) {
 }
 
 /**
- * Feiertags-Auszug aus der Notiz. Nennt die Quelle ein bestimmbares Land
- * (chinesische Feiertage) → `{ policy: "off-peak", calendar: "china" }`.
+ * Legacy-HTML-Fixture-Parser: Feiertags-Aussage aus einer Notiz. Nennt die
+ * Quelle ein bestimmbares Land (chinesische Feiertage) →
+ * `{ policy: "off-peak", calendar: "china" }`.
  * Eine allgemeine Feiertags-Aussage ohne Land → `ScrapeError` (nicht raten).
- * Keine Feiertags-Aussage → `null` (Feld wird weggelassen, §3).
+ * Keine Feiertags-Aussage → `null` (Feld wird weggelassen).
  */
 export function parseHolidays(text) {
   const t = text.toLowerCase();
@@ -1286,9 +1286,9 @@ function zonedDateTimeIso(year, month, day, hour, minute, timeZone) {
 }
 
 /**
- * Optionales `effectiveFrom` aus der Notiz (Spezifikation §1). Nur wenn die
- * Quelle ein effektives Datum nennt — sonst wird das Feld weggelassen (nicht
- * erfunden). Unterstützt die englische DeepSeek-Formulierung
+ * Legacy-HTML-Fixture-Parser: optionales `effectiveFrom` aus einer Notiz. Nur
+ * wenn die Quelle ein effektives Datum nennt — sonst wird das Feld weggelassen
+ * (nicht erfunden). Unterstützt die englische DeepSeek-Formulierung
  * („Effective 00:00 (Beijing Time) on Sunday, August 23, 2026") und eine
  * deutsche Entsprechung.
  */
@@ -1307,10 +1307,11 @@ export function parseEffectiveFrom(text, timeZone) {
 }
 
 /**
- * Wochentags-Zeitraum (IANA-Zone), in der ein Peak-Modell seine Regel
- * formuliert. Die OpenCode-Doku nennt die Zone nicht; DeepSeek formuliert sie
- * in Peking-Zeit (Spezifikation §1). Unbekannte Familien → `ScrapeError`
- * (lieber rot als eine geratene Zone).
+ * Nur Legacy-HTML-Fixture-Parser: Zeitzonen-Annahme für Wochentagsregeln.
+ * Die alte DeepSeek-HTML-Notiz wurde als Peking-Zeit (`Asia/Shanghai`)
+ * interpretiert. Der Live-Pfad nutzt diese Familien-Map nicht; `utc_days` wird
+ * in `buildModelsFromApi` auf UTC abgebildet. Unbekannte Familien schlagen
+ * fehl, statt eine Zone zu erraten.
  */
 const PEAK_TIMEZONE_BY_FAMILY = { deepseek: "Asia/Shanghai" };
 
@@ -1938,7 +1939,8 @@ export function buildModelsFromApi(api, plans, today) {
         cachedRead: variant.cachedRead,
         cachedWrite: variant.cachedWrite,
       };
-      // Gratis-Zeilen: ein bekannter Preis von 0, kein unbekannter Preis.
+      // Bei unbegrenzter Usage nur fehlende/null Preisfelder auf 0 ergänzen;
+      // vom API-Payload gelieferte Preise bleiben erhalten.
       if (free) {
         for (const field of API_PRICE_FIELDS) prices[field] ??= 0;
       }
@@ -2687,10 +2689,11 @@ const PeakWindowsSchema = z
   });
 
 /**
- * Peak-Regel (Spezifikation §1). Invarianten: `peak.days`/`offPeak.days`
+ * Schema einer Peak-Regel. Invarianten: `peak.days`/`offPeak.days`
  * nicht leer, keine Duplikate, disjunkt, zusammen {1..7}; `timezone` ein
  * gültiger IANA-Name. Die Kalender-Existenz (`holidays.calendar`) prüft der
- * Snapshot (er kennt `holidayCalendars`).
+ * `SnapshotSchema` (sie kennt `holidayCalendars`). Abdeckung in
+ * `tests/scrape.test.mjs`.
  */
 const PeakRuleSchema = z
   .object({

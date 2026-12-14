@@ -84,10 +84,12 @@ export interface Model {
 }
 
 /**
- * Peak-/Off-Peak-Regel eines Modells (Datenform der Spezifikation §1).
+ * Peak-/Off-Peak-Regel eines Modells; Form und Snapshot werden durch
+ * `PeakRuleSchema` und `SnapshotSchema` in `scripts/scrape.mjs` validiert.
  *
- * - `timezone` = IANA-Zone, in der der Wochentag bewertet wird (DeepSeek:
- *   `Asia/Shanghai`). Kein Offset, kein Label.
+ * - `timezone` = IANA-Zone, in der der Wochentag bewertet wird. `Asia/Shanghai`
+ *   gilt nur im Legacy-HTML-Fixture-Parser; Live-API-Regeln mit `utc_days`
+ *   verwenden `UTC`.
  * - `peak.days` / `offPeak.days` = ISO-Wochentage (1 = Montag … 7 = Sonntag),
  *   disjunkt und zusammen {1..7}.
  * - `peak.windowsUtc` = UTC-Stundenfenster `[start, end]` (0 ≤ start < end ≤ 24),

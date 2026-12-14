@@ -150,32 +150,38 @@ sind auf v2 umgezogen, CI war rot (`pnpm scrape` brach ab). Vollständige Regeln
 Anlass: Der Wochentags-Scope der Peak-Regeln stand wörtlich in der Doku („montags bis
 freitags … einschließlich der Wochenenden sind Off-Peak"), wurde aber verworfen; stattdessen
 war Sa/So hartkodiert (`weekendOffPeakDaysBeijing`, `isBeijingWeekend`, `effectiveFromMs`).
-Verbindliche Spezifikation: `peak-spec.md` (§1 Datenform, §2 Auswertung, §3 Scraper).
-**Nachtrag (bindend, s. u.):** §3 („Feiertage nur, wenn die Quelle sie nennt") und die
-Quellenbindung schlagen §7a — die OpenCode-Doku nennt keine Feiertage, deshalb gibt es
+Vertrag und Validierung sind eingecheckt: `src/types.ts` sowie
+`scripts/scrape.mjs` (`PeakRuleSchema`, `HolidayCalendarSchema`, `SnapshotSchema`).
+**Historische Umsetzungsnotiz:** Die HTML-Parser-Entscheidungen unten beschreiben den
+Legacy-Fixture-Pfad; der aktuelle Live-Scraper baut Regeln aus der Go-Modell-API und
+wertet `utc_days` als UTC aus.
+**Nachtrag (bindend, s. u.):** Der Scraper setzt Feiertage nur, wenn die Quelle sie nennt;
+die Quellenbindung gilt gegenüber älteren Feiertagskalender-Entwürfen — die OpenCode-Doku nennt keine Feiertage, deshalb gibt es
 weder `holidayCalendars` noch eine Footer-Feiertagszeile.
 
 - [x] **`peakHours` entfernt, neue Form `peakRules` + `holidayCalendars`** (Top-Level). Feldnamen
-  exakt nach §1: `timezone`, `effectiveFrom?`, `peak.days`/`peak.windowsUtc`,
+  laut `PeakRuleSchema`/`HolidayCalendarSchema` in `scripts/scrape.mjs`: `timezone`,
+  `effectiveFrom?`, `peak.days`/`peak.windowsUtc`,
   `offPeak.days`/`offPeak.allDay`, `holidays.policy`/`holidays.calendar`,
   `dates`/`coveredThrough`. ISO-Wochentage 1=Mo…7=So. `src/types.ts` entsprechend.
-- [x] **Scraper** (`scripts/scrape.mjs`): `parsePeakHours` → `parsePeakRules` (Namenskonvention
+- [x] **Legacy-HTML-Fixture-Parser** (`scripts/scrape.mjs`): `parsePeakHours` → `parsePeakRules` (Namenskonvention
   `parseX`; der Output ist keine „Hours"-Map mehr). Neue Helfer `parseWeekdayScope` (de+en),
   `parseWeekendScope`, `parseHolidays`, `parseEffectiveFrom`, `peakTimezoneFor`. `parsePeakRanges`
   bleibt unverändert.
 - [x] **`offPeak.days` = Komplement von `peak.days`**, nicht separat aus dem Wochenend-Satz
-  gebildet: die Invariante §1 (disjunkt, Union {1..7}) erzwingt das Komplement, und ein Tag ohne
+  gebildet: die Schema-Invariante (disjunkt, Union {1..7}) erzwingt das Komplement, und ein Tag ohne
   Peak-Fenster ist per Definition ganztägig Off-Peak. Eine **explizit** genannte Wochenend-Angabe
   wird gelesen und als Konsistenz-Check verwendet (Widerspruch → `ScrapeError`). `offPeak.days`
-  ist nach §1 nicht leer (bei DeepSeek `[6,7]`); „täglich"/`peak.days=[1..7]` wäre damit nicht
-  darstellbar — in diesem Repo irrelevant (nur DeepSeek-Mo–Fr), bewusst nach §1 umgesetzt.
+  ist laut Schema nicht leer (bei DeepSeek `[6,7]`); „täglich"/`peak.days=[1..7]` wäre damit nicht
+  darstellbar — in diesem Repo irrelevant (nur DeepSeek-Mo–Fr), gemäß Schema umgesetzt.
 - [x] **Pflicht-`ScrapeError`**: fehlender Wochentags-Scope, nicht auflösbarer Bereich,
   Feiertags-Aussage ohne bestimmbares Land (nur „chinesische …"/„chinese …" ist bestimmbar),
   Wochenend-Angabe widerspricht dem Scope, widersprüchliche Regeln, Peak-Modell ohne Regel,
   unbekannte Peak-Familie (keine geratene Zone), Feiertagskalender mit 0 Terminen.
-- [x] **`timezone`** kommt aus `PEAK_TIMEZONE_BY_FAMILY` (DeepSeek → `Asia/Shanghai`). Die
-  OpenCode-Doku nennt die Zone nicht; DeepSeek formuliert seine Wochentagsregel in Peking-Zeit
-  (§1). Unbekannte Familien → rot statt geraten.
+- [x] **LEGACY HTML-Fixture-Parser:** `timezone` kommt dort aus `PEAK_TIMEZONE_BY_FAMILY`
+  (DeepSeek → `Asia/Shanghai`), entsprechend der damaligen Parser-Annahme zur Peking-Zeit.
+  Diese Zuordnung ist nicht der Live-Pfad: aktuelle API-Regeln mappen `utc_days` auf `UTC`.
+  Unbekannte Familien im Legacy-Parser → rot statt geraten.
 - [x] **`effectiveFrom`** (`parseEffectiveFrom`) nur, wenn die Notiz ein effektives Datum nennt.
   Die aktuelle Doku nennt keins → Feld fehlt im Datensatz (die frühere Konstante `effectiveFromMs`
   stammte aus dem DeepSeek-Original, nicht aus der OpenCode-Doku). Die Auswertung unterstützt es
@@ -184,7 +190,7 @@ weder `holidayCalendars` noch eine Footer-Feiertagszeile.
   `https://opencode.ai/v2/docs/console/go/` nennt **keine** Feiertage (v2-Docs, englisch). „excluding Chinese
   public holidays" steht nur in der DeepSeek-Originaldoku, also außerhalb der Tracker-Quelle →
   `peakRules[].holidays` und `holidayCalendars` bleiben in `data/latest.json` **leer/fehlend**.
-  `parseHolidays` bleibt als Parser (spec §3: nur setzen, wenn die Quelle sie nennt; Aussage ohne
+  `parseHolidays` bleibt als Parser (nur setzen, wenn die Quelle sie nennt; Aussage ohne
   Land → rot) — der Beweis, dass die Quelle sauber geprüft wurde.
 - [x] **`holidayCalendars` optional im Typ/zod**, wird **nicht** geschrieben (kein `chinese-days`
   o. Ä. im Scrape-Pfad). Das Feld bleibt im Schema, damit die Datenform die Quelle nicht verengt
@@ -205,7 +211,8 @@ weder `holidayCalendars` noch eine Footer-Feiertagszeile.
   Footer-Feiertagszeile (`holidayCalendarLine`/`holidayCoverageEnded` wurden wieder entfernt);
   der bestehende `Stand`-Hinweis bleibt unverändert.
 - [x] **Tests**: `tests/scrape.test.mjs` (Scope de+en, Wochenende, `parseHolidays` als Parser-Beweis,
-  alle `ScrapeError`-Fälle, alle zod-Invarianten §1 inkl. „`holidayCalendars` fehlt/leer ist gültig"),
+  alle `ScrapeError`-Fälle, aktuelle `PeakRuleSchema`-/`HolidayCalendarSchema`- und
+  `SnapshotSchema`-Invarianten inkl. „`holidayCalendars` fehlt/leer ist gültig"),
   neues `tests/peak.test.mjs` (Auswertung: Werktag im/außerhalb Fenster, Wochenende, **01.10.2026
   verhält sich wie ein normaler Donnerstag** bzw. mit synthetischem Kalender Off-Peak — die
   optionale Logik lebt, ist aber inert; vor `effectiveFrom`, Zonenrand 16:30 UTC = 00:30 Shanghai,
@@ -244,14 +251,18 @@ weder `holidayCalendars` noch eine Footer-Feiertagszeile.
 - ~~Hartkodierte Wochenend-Konstanten (`weekendOffPeakDaysBeijing`, `isBeijingWeekend`) behalten
   und nur den Wochentags-Scope ergänzen~~ — genau die Hartkodierung ist der Anlass des Umbaus.
 - ~~Funktionsnamen `parsePeakHours` beibehalten~~ — der Rückgabewert ist keine Stunden-Map mehr.
-- ~~Feiertags-Aussage ohne Land auf einen Default-Kalender abbilden~~ — §3 verlangt rot.
+- ~~Feiertags-Aussage ohne Land auf einen Default-Kalender abbilden~~ — aktuelles `parseHolidays`
+  wirft `ScrapeError` statt ein Land/einen Kalender zu erraten (abgedeckt in
+  `tests/scrape.test.mjs`).
 
-### Abweichungen von der Spezifikation (bewusst, dokumentiert)
-- **Kein `holidayCalendars` / keine Feiertage** (Spez. §3 erlaubt es, §7a-Footer entfällt):
-  Quellenbindung schlägt das §7a-Beispiel. Der §7a-Footer ist damit nicht implementiert —
-  Begründung s. o.
-- **`offPeak.days` nicht leer** (§1.2) macht ein rein „tägliches" Peak-Muster unausdrückbar —
-  in diesem Repo irrelevant; `provider-plans` (MiMo `offPeak.days: []`) führt ein eigenes Schema.
+### Historische Abweichungen zur damaligen Peak-Spezifikation (alte §-Verweise, keine aktuelle Norm)
+- **Kein `holidayCalendars` / keine Feiertage** (damalige Verweise §3/§7a):
+  Quellenbindung schlägt das alte Footer-Beispiel. Das bleibt aktuell: die Quelle nennt keine
+  Feiertage; `SnapshotSchema` lässt das optionale Feld aus, wie in `tests/scrape.test.mjs`
+  abgedeckt.
+- **`offPeak.days` nicht leer:** aktuell durch `PeakRuleSchema` in `scripts/scrape.mjs`
+  erzwungen. Provider Plans hat ein eigenes Schema und lässt die Liste nur bei einem
+  All-week-Peak (`peak.days` deckt {1..7}) leer; OCGO/CC verlangen beide Listen nicht leer.
 
 ## Entscheidungen 2026-09-28 — zwei OpenCode-Go-Pläne (Go $10 / Go Plus $40)
 Anlass: die Doku hat die Preistabellen auf Deutsch umgestellt **und** erstmals zwei Abonnemente
@@ -424,11 +435,15 @@ Contributor** (mit Preisen, aber ohne dokumentiertes Anfragemuster). Regeln steh
 - [x] **Default-Anfragemuster statt hartem Abbruch:** Reihenfolge dokumentiertes Muster >
   Familien-Fallback (`PATTERN_FALLBACKS`) > `DEFAULT_PATTERN = 800/50.000/162`
   (Command-Code-Durchschnittsnachricht; identisch zu `AVERAGE_MESSAGE_PATTERN` in `ai-10-usd`,
-  `scripts/comparison-core.mjs` — Nutzer-Vorgabe „als default fallback nutzen“). Gilt nur für
-  Zeilen mit Preisen; kostenlose Zeilen bleiben ohne Muster. Ohne den Default blockierte EIN
-  unvollständig ausgerolltes Modell per zod-Prüfung den gesamten Lauf und alle Preis-Updates.
-- [x] **`isPricedRow`** als eine Wahrheit für Scrape-Default und zod-Backstop (preisbasiert —
-  Nutzung sagt nichts darüber aus: Free-Preis + begrenzte Nutzung bleibt musterlose Zeile).
+  `scripts/comparison-core.mjs` — Nutzer-Vorgabe „als default fallback nutzen“). Gilt für
+  Zeilen, die `isPricedRow` als bepreist einstuft. Die damalige Notiz „kostenlose Zeilen bleiben
+  ohne Muster“ meinte Zeilen ohne positive Preise in `input`/`output`/`cachedRead`, nicht
+  unbegrenzte Nutzung: aktuelle API-Zeilen können unbegrenzt und trotzdem bepreist sein. Ohne
+  den Default blockierte EIN unvollständig ausgerolltes Modell per zod-Prüfung den gesamten Lauf
+  und alle Preis-Updates.
+- [x] **`isPricedRow`** als eine Wahrheit für Scrape-Default und zod-Backstop (prüft positive
+  `input`-/`output`-/`cachedRead`-Preise; Usage sagt nichts darüber aus. Eine Nullpreis-Zeile
+  bleibt auch mit begrenzter Nutzung ohne Muster).
 - [x] **Datenänderungen lokal committet** (Nutzer-Vorgabe): model_removed ×4 (DeepSeek V4 Flash /
   Vision Exp je Off-/Peak), model_added ×1 (Gemini 4 Argon Contributor); peakRules schrumpft auf
   `deepseekv4.1flash`/`deepseekv4pro` (ohne Events). Wegen lokalem Datencommit feuert der
