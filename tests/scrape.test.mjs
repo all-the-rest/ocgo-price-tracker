@@ -52,6 +52,7 @@ import {
   fetchGoModels,
   finalizePlans,
 } from "../scripts/scrape.mjs";
+import * as scrapeModule from "../scripts/scrape.mjs";
 
 const fixture = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), "fixtures", "go-en.html"),
@@ -1523,6 +1524,29 @@ test("upsertChangelogJson: verschiedene Run-ids → eigene Einträge (kein Day-M
   assert.equal(result.entries.length, 2);
   assert.equal(result.entries[0].id, "2026-08-07T14-00-00Z");
   assert.equal(result.entries[1].id, "2026-08-07T06-00-00Z");
+});
+
+test("Privacy-Flip-Flop am selben Tag: beide Changelog-Einträge bleiben bestehen (kein Pruning)", () => {
+  const flip = {
+    type: "privacy_changed",
+    model: "Gemini 4 Argon",
+    from: { training: false, retentionDays: 55, validUntil: null },
+    to: { training: true, retentionDays: 55, validUntil: null },
+  };
+  const revert = {
+    type: "privacy_changed",
+    model: "Gemini 4 Argon",
+    from: { training: true, retentionDays: 55, validUntil: null },
+    to: { training: false, retentionDays: 55, validUntil: null },
+  };
+  const afterFirst = upsertChangelogJson({ entries: [] }, "2026-12-14T07-09-02Z", "2026-12-14", [flip]);
+  const result = upsertChangelogJson(afterFirst, "2026-12-14T13-05-09Z", "2026-12-14", [revert]);
+  assert.equal(result.entries.length, 2);
+  assert.equal(result.entries[0].id, "2026-12-14T13-05-09Z");
+  assert.equal(result.entries[1].id, "2026-12-14T07-09-02Z");
+  assert.deepEqual(result.entries[1].changes, [flip]);
+  assert.deepEqual(result.entries[0].changes, [revert]);
+  assert.equal(scrapeModule.pruneTransientExpiry, undefined);
 });
 
 test("mergeChanges: gleiche type+model → neuestes gewinnt, neue Events werden angehängt", () => {

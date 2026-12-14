@@ -2069,65 +2069,6 @@ export function applyPrivacyExpiry(models, today) {
 }
 
 /**
- * Löscht transiente Expiry-Einträge automatisch, wenn die Vereinbarung
- * innerhalb von 2 Tagen nachgereicht wird.
- *
- * Szenario: 1. Sept Worst-Case (`good → worst` als privacy_changed),
- * 2./3. Sept Erneuerung (`worst → good`). Dann wird der Expiry-Eintrag
- * vom 1. Sept gelöscht und das Revert-Event unterdrückt — als wäre nie
- * etwas passiert (keine künstliche Volatilität im Changelog).
- *
- * Heuristik pro Modell: `prev: good→worst` status-invertiert zu `cur:
- * worst→good` (ohne validUntil verglichen) und Datum-Diff 1–2 Tage.
- * Betroffene `privacy_changed`-Events werden aus dem alten Eintrag und
- * aus `changes` entfernt; leere Einträge verschwinden ganz.
- */
-export function pruneTransientExpiry(existing, changes, today) {
-  if (!existing?.entries?.length || !changes?.length) return { existing, changes };
-  const todayMs = Date.parse(today);
-  if (Number.isNaN(todayMs)) return { existing, changes };
-  // shallow copy
-  let newEntries = existing.entries.map((e) => ({ ...e, changes: [...e.changes] }));
-  let newChanges = [...changes];
-  const curToRemove = new Set();
-  const entryIdxToChangeIdxs = new Map();
-
-  for (let ci = 0; ci < newChanges.length; ci++) {
-    const cur = newChanges[ci];
-    if (cur.type !== "privacy_changed") continue;
-    for (let ei = 0; ei < newEntries.length; ei++) {
-      const ent = newEntries[ei];
-      const diffDays = Math.round((todayMs - Date.parse(ent.date)) / 86400000);
-      if (!Number.isFinite(diffDays) || diffDays < 0 || diffDays > 2) continue;
-      for (let pi = 0; pi < ent.changes.length; pi++) {
-        const prev = ent.changes[pi];
-        if (prev.type !== "privacy_changed" || prev.model !== cur.model) continue;
-        if (privacyStatusEqual(prev.from, cur.to) && privacyStatusEqual(prev.to, cur.from)) {
-          curToRemove.add(ci);
-          if (!entryIdxToChangeIdxs.has(ei)) entryIdxToChangeIdxs.set(ei, new Set());
-          entryIdxToChangeIdxs.get(ei).add(pi);
-          break;
-        }
-      }
-      if (curToRemove.has(ci)) break;
-    }
-  }
-
-  if (entryIdxToChangeIdxs.size > 0) {
-    const toDeleteEntries = new Set();
-    for (const [ei, idxSet] of entryIdxToChangeIdxs.entries()) {
-      const ent = newEntries[ei];
-      const filtered = ent.changes.filter((_, i) => !idxSet.has(i));
-      if (filtered.length === 0) toDeleteEntries.add(ei);
-      else newEntries[ei] = { ...ent, changes: filtered };
-    }
-    newEntries = newEntries.filter((_, i) => !toDeleteEntries.has(i));
-  }
-  newChanges = newChanges.filter((_, i) => !curToRemove.has(i));
-  return { existing: { entries: newEntries }, changes: newChanges };
-}
-
-/**
  * Baut die Lookups für die models.dev-Zuordnung auf: opencode-Provider
  * (normalisierte ID und Name), kanonische Metadaten (normalisierter Name,
  * bei Kollisionen exakter Normalized-ID-Treffer, sonst erste nach ID sortiert),
@@ -3207,11 +3148,12 @@ async function main() {
     const existingChangelogRaw = existsSync(changelogPath)
       ? normalizeChangelogIds(JSON.parse(readFileSync(changelogPath, "utf8")))
       : { entries: [] };
-    // Transiente Expiry-Einträge (Worst-Case am 1. Tag, Renewal 1–2 Tage später)
-    // automatisch löschen — als wäre nie etwas passiert.
-    const pruned = pruneTransientExpiry(existingChangelogRaw, changes, date);
-    const existingChangelog = pruned.existing;
-    const effectiveChanges = pruned.changes;
+    // Bewusst kein Pruning/Netting: Jeder geschriebene Eintrag hat bereits
+    // ein GitHub-Release. Ihn zu löschen (oder ein status-invertiertes
+    // Revert-Event zu unterdrücken) verwaist das Release und bricht
+    // check-release-sync (CI rot).
+    const existingChangelog = existingChangelogRaw;
+    const effectiveChanges = changes;
     const changelog = upsertChangelogJson(existingChangelog, runId, date, effectiveChanges);
     validateChangelog(changelog);
     const changelogJson = JSON.stringify(changelog) + "\n";

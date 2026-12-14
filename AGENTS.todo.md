@@ -1,5 +1,37 @@
 # AGENTS.todo.md — ocgo-price-tracker
 
+## Entscheidungen 2026-12-14 — Quellenwiderspruch `go.training` an OpenCode melden
+Anlass: Release `2026-12-14T07-09-02Z` — vier Modelle `training: false → true`
+(Gemini 4 Argon, Gemini Decision 1, Gemini Embedding 2, Muse Ember 1.1 Free).
+Live-Abgleich: Die Go-Modell-API liefert für alle vier `go.training: true` /
+`go.zdr: false`; die Go-Doku sagt für Muse Ember 1.1 Free explizit „No data
+training“ (Retention 30 Tage unverändert). Kein Scraper-Code-Change zwischen
+12.12. und 14.12.; keine Änderung an der Quellenpriorität im Tracker.
+
+- [x] **Meldung als GitHub-Bug-Report:** Öffentlich bei `anomalyco/opencode`
+  eingereicht: https://github.com/anomalyco/opencode/issues/70857 (2026-12-14,
+  per `gh issue create`, verifiziert `OPEN`), statt nur per E-Mail.
+  Begründung: offiziell belegt sind nur `help@anoma.ly` („Contact us“
+  in den Console-Modellen-Docs) bzw. `hello@anoma.ly` (GitHub-Org) — auf
+  opencode.ai selbst werden GitHub/Discord verlinkt, keine Support-Mail.
+  Ein Issue ist mit Belegen/Zeitstempeln nachverfolgbar; der Tracker-Code
+  bleibt unverändert (kein stiller Vorrang-Wechsel API ↔ Doku).
+
+## Entscheidungen 2026-12-14 — CI-Reparatur: Prune entfernt, Changelog-Einträge wiederhergestellt
+- [x] **Ursache:** `pruneTransientExpiry` löschte in Lauf 49292823992 den bereits
+  veröffentlichten Eintrag `2026-12-14T07-09-02Z` → verwaistes GitHub-Release →
+  Release-Sync-Check rot, Deploy übersprungen.
+- [x] **Changelog repariert:** Eintrag `2026-12-14T07-09-02Z` exakt aus `468cda3`
+  wiederhergestellt; Eintrag `2026-12-14T13-05-09Z` auf 6 Events ergänzt (zuerst die
+  2 unveränderten Muse-Spark-Events, danach die 4 invertierten Reverts:
+  Gemini 4 Argon, Gemini Decision 1, Gemini Embedding 2, Muse Ember 1.1 Free);
+  insgesamt 110 Einträge.
+- [x] **Prune entfernt:** `pruneTransientExpiry` und sein Aufruf aus `scripts/scrape.mjs`
+  entfernt — eine transiente Expiry erscheint künftig als Worst-Case- und Renewal-Eintrag,
+  kein automatisches Löschen/Netting bereits geschriebener (released) Einträge mehr.
+- [x] **Release-Notizen `2026-12-14T13-05-09Z`:** per `ensure-release` auf die 6 Events
+  angeglichen; Sync-Check danach grün (110 Einträge, Exit 0).
+
 ## Entscheidungen 2026-11-25 — Dependabot-Auto-Merge bei Konflikten
 Anlass: Issue #27. PR #26 (solid-js 1.9.19 → 1.9.20) hatte einen roten
 `automerge`-Check: `gh pr merge` scheiterte mit `Pull Request has merge

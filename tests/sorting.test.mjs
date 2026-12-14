@@ -450,21 +450,10 @@ test("Changelog: plan_added erscheint nur im Tab des neuen Plans (Plan-Label)", 
   assert.doesNotMatch(cheerio.load(goHtml)("#changelog").text(), /neuer Tarif/);
 });
 
-test("Training-Filter (showTraining=false) blendet nur 'Muse Spark 1.2 Contributor' aus", () => {
+test("Training-Filter (showTraining=false) blendet nur Modelle mit training=true aus", () => {
   const trainingNames = models
     .filter((m) => m.privacy && m.privacy.training === true)
     .map((m) => m.name);
-  assert.ok(
-    trainingNames.includes("Muse Spark 1.2 Contributor"),
-    "Muse Spark 1.2 Contributor muss training=true haben"
-  );
-  assert.ok(trainingNames.length >= 1, "mindestens ein Modell mit training=true");
-  if (models.some((m) => m.name === "Muse Spark 1.3 Contributor")) {
-    assert.ok(
-      trainingNames.includes("Muse Spark 1.3 Contributor"),
-      "Muse Spark 1.3 Contributor muss ebenfalls training=true haben"
-    );
-  }
   const html = ssr.renderPriceTable(models, {
     basis: "full",
     sortField: "name",
@@ -483,6 +472,22 @@ test("Training-Filter (showTraining=false) blendet nur 'Muse Spark 1.2 Contribut
     .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
     .map((m) => m.name);
   assert.deepEqual(names, expected, "Reihenfolge der übrigen Modelle bleibt korrekt");
+  // Nicht-Vakuität ohne Pin auf generierte Daten: synthetische Klone mit
+  // gesetztem Training-Flag müssen gefiltert werden, der Rest bleibt.
+  const base = models[0];
+  const probe = [
+    { ...base, name: "ZZ Training Probe", privacy: { training: true, validUntil: null } },
+    { ...base, name: "AA Plain Probe", privacy: { training: false, retentionDays: true, validUntil: null } },
+  ];
+  const probeHtml = ssr.renderPriceTable(probe, {
+    basis: "full",
+    sortField: "name",
+    sortDir: 1,
+    plan: PLAN,
+    lang: "de",
+    showTraining: false,
+  });
+  assert.deepEqual(extractRowNames(probeHtml), ["AA Plain Probe"], "nur das training-Modell ist ausgeblendet");
 });
 
 test("PrivacyTable: Free-Modelle erscheinen nur einmal; Free-Wert ergänzt models-Zeile ohne Angabe", () => {
