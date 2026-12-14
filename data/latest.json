@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-12T10:40:28.094Z",
+  "fetchedAt": "2026-12-14T07:09:02.455Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1174,7 +1174,7 @@
         "toolCall": true
       },
       "privacy": {
-        "training": false,
+        "training": true,
         "retentionDays": 55,
         "validUntil": null
       },
@@ -1378,7 +1378,7 @@
       },
       "capabilities": null,
       "privacy": {
-        "training": false,
+        "training": true,
         "validUntil": null
       },
       "contextWindow": null,
@@ -1530,7 +1530,7 @@
         "toolCall": false
       },
       "privacy": {
-        "training": false,
+        "training": true,
         "validUntil": null
       },
       "contextWindow": 8192,
@@ -1743,7 +1743,7 @@
         "toolCall": true
       },
       "privacy": {
-        "training": false,
+        "training": true,
         "retentionDays": 30,
         "validUntil": null
       },
