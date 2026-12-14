@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-14T13:05:09.457Z",
+  "fetchedAt": "2026-12-14T17:00:37.909Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -29,7 +29,7 @@
     }
   ],
   "peakRules": {
-    "deepseekv4.1flash": {
+    "deepseekv4.1flash1214": {
       "timezone": "UTC",
       "peak": {
         "days": [
@@ -90,7 +90,7 @@
   },
   "models": [
     {
-      "name": "DeepSeek V4.1 Flash",
+      "name": "DeepSeek V4.1 Flash 1214",
       "tier": "Off-Peak",
       "input": 0.15,
       "output": 0.6,
@@ -119,7 +119,6 @@
       },
       "privacy": {
         "training": false,
-        "retentionDays": true,
         "validUntil": "2026-12-31"
       },
       "contextWindow": 1000000,
@@ -127,7 +126,7 @@
       "provider": "DeepSeek"
     },
     {
-      "name": "DeepSeek V4.1 Flash",
+      "name": "DeepSeek V4.1 Flash 1214",
       "tier": "Peak",
       "input": 0.3,
       "output": 1.2,
@@ -156,7 +155,6 @@
       },
       "privacy": {
         "training": false,
-        "retentionDays": true,
         "validUntil": "2026-12-31"
       },
       "contextWindow": 1000000,
