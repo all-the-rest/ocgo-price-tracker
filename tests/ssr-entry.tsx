@@ -57,7 +57,7 @@ export function renderPriceTable(models: Model[], opts: RenderOptions): string {
   ));
 }
 
-/** Rendert den echten Footer serverseitig (Feiertagskalender-Zeile, §7a). */
+/** Rendert den echten Footer serverseitig (ohne Feiertagskalender-Zeile). */
 export function renderFooter(data: PriceData, lang: Lang, planId: PlanId = "go"): string {
   return renderToString(() => <Footer t={i18n[lang]} data={data} lang={lang} planId={planId} />);
 }

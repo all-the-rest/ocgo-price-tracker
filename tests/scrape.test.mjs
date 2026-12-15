@@ -492,6 +492,9 @@ test("parseHtml: Nutzungs-Zelle mit Doku-Bonus (del/strong/small) → aktueller 
 // ---------------------------------------------------------------------------
 // Peak-Regeln (datengetrieben: Wochentags-Scope, Wochenende, Feiertage)
 // ---------------------------------------------------------------------------
+// Legacy-HTML-Fixture-Parser-Abdeckung: Die historischen Testlabels und
+// `Asia/Shanghai`-Erwartungen beschreiben nicht den Live-API-Pfad; dort mappt
+// `utc_days` auf UTC.
 
 test("parseWeekdayScope: deutsch (montags bis freitags / werktags / Bereich)", () => {
   assert.deepEqual(parseWeekdayScope("Die Peak-Zeiten sind montags bis freitags von 01:00-04:00 UTC"), [1, 2, 3, 4, 5]);
@@ -1987,6 +1990,9 @@ test("validateSnapshot: Free-Modelle tragen keine Plan-Dimension (usage/plan/all
   }
 });
 
+// Der §1-Suffix im historischen Testnamen bleibt als Spur der alten Spezifikation;
+// geprüft werden die aktuellen `PeakRuleSchema`-/`HolidayCalendarSchema`-/
+// `SnapshotSchema`-Invarianten aus `scripts/scrape.mjs`.
 test("validateSnapshot: peakRules + holidayCalendars (Invarianten §1)", () => {
   const base = () => ({
     fetchedAt: "2026-08-05T00:00:00.000Z",
