@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-16T05:08:19.842Z",
+  "fetchedAt": "2026-12-16T08:33:02.750Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -148,6 +148,7 @@
       },
       "privacy": {
         "training": false,
+        "retentionDays": true,
         "validUntil": "2026-12-31"
       },
       "contextWindow": 1000000,
@@ -184,6 +185,7 @@
       },
       "privacy": {
         "training": false,
+        "retentionDays": true,
         "validUntil": "2026-12-31"
       },
       "contextWindow": 1000000,
@@ -1745,24 +1747,29 @@
       "provider": "Subq Savant"
     },
     {
-      "name": "Muse Ember 1.1 Free",
+      "name": "Muse Ember 1.1",
       "tier": null,
-      "input": 0,
-      "output": 0,
-      "cachedRead": 0,
-      "cachedWrite": 0,
+      "input": 0.07,
+      "output": 0.35,
+      "cachedRead": 0.002,
+      "cachedWrite": null,
       "usage": {
-        "go": null,
-        "go-plus": null,
-        "go-teams": null
+        "go": 60,
+        "go-plus": 240,
+        "go-teams": 65
       },
-      "pattern": null,
+      "pattern": {
+        "input": 800,
+        "cachedRead": 50000,
+        "output": 162
+      },
       "capabilities": {
         "input": [
           "text",
           "image",
           "video",
-          "pdf"
+          "pdf",
+          "audio"
         ],
         "output": [
           "text"
@@ -1776,8 +1783,8 @@
         "validUntil": null
       },
       "contextWindow": 1048576,
-      "id": "opencode-go/muse-ember-1.1-free",
-      "provider": "Muse Ember Free"
+      "id": "opencode-go/muse-ember-1.1",
+      "provider": "Meta"
     },
     {
       "name": "DeepSeek V4.1 Flash 1214 Fast",
