@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-14T19:02:31.787Z",
+  "fetchedAt": "2026-12-16T05:08:19.842Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -59,6 +59,35 @@
       }
     },
     "deepseekv4pro": {
+      "timezone": "UTC",
+      "peak": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "windowsUtc": [
+          [
+            1,
+            4
+          ],
+          [
+            6,
+            10
+          ]
+        ]
+      },
+      "offPeak": {
+        "days": [
+          6,
+          7
+        ],
+        "allDay": true
+      }
+    },
+    "deepseekv4.1flash1214fast": {
       "timezone": "UTC",
       "peak": {
         "days": [
@@ -1749,6 +1778,78 @@
       "contextWindow": 1048576,
       "id": "opencode-go/muse-ember-1.1-free",
       "provider": "Muse Ember Free"
+    },
+    {
+      "name": "DeepSeek V4.1 Flash 1214 Fast",
+      "tier": "Off-Peak",
+      "input": 0.3,
+      "output": 1.2,
+      "cachedRead": 0.006,
+      "cachedWrite": null,
+      "usage": {
+        "go": 20,
+        "go-plus": 80,
+        "go-teams": 25
+      },
+      "pattern": {
+        "input": 800,
+        "cachedRead": 50000,
+        "output": 162
+      },
+      "capabilities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ],
+        "reasoning": true,
+        "toolCall": true
+      },
+      "privacy": {
+        "training": false,
+        "validUntil": "2026-12-31"
+      },
+      "contextWindow": 1000000,
+      "id": "opencode-go/deepseek-v4.1-flash-fast",
+      "provider": "DeepSeek"
+    },
+    {
+      "name": "DeepSeek V4.1 Flash 1214 Fast",
+      "tier": "Peak",
+      "input": 0.6,
+      "output": 2.4,
+      "cachedRead": 0.012,
+      "cachedWrite": null,
+      "usage": {
+        "go": 20,
+        "go-plus": 80,
+        "go-teams": 25
+      },
+      "pattern": {
+        "input": 800,
+        "cachedRead": 50000,
+        "output": 162
+      },
+      "capabilities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ],
+        "reasoning": true,
+        "toolCall": true
+      },
+      "privacy": {
+        "training": false,
+        "validUntil": "2026-12-31"
+      },
+      "contextWindow": 1000000,
+      "id": "opencode-go/deepseek-v4.1-flash-fast",
+      "provider": "DeepSeek"
     }
   ],
   "freeModels": [
@@ -1791,7 +1892,7 @@
       "contextWindow": 200000,
       "provider": "Deepseek Flash Free",
       "fullId": "opencode/deepseek-v4.1-flash-free",
-      "name": "DeepSeek V4.1 Flash Free",
+      "name": "DeepSeek V4.1 Flash 1214 Free",
       "privacy": {
         "training": false,
         "retentionDays": true,
