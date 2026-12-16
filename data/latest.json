@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-16T08:33:02.750Z",
+  "fetchedAt": "2026-12-16T13:08:09.311Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1857,6 +1857,32 @@
       "contextWindow": 1000000,
       "id": "opencode-go/deepseek-v4.1-flash-fast",
       "provider": "DeepSeek"
+    },
+    {
+      "name": "Gemini Decision 2",
+      "tier": null,
+      "input": 0.1,
+      "output": 0,
+      "cachedRead": null,
+      "cachedWrite": null,
+      "usage": {
+        "go": 10,
+        "go-plus": 40,
+        "go-teams": 15
+      },
+      "pattern": {
+        "input": 800,
+        "cachedRead": 50000,
+        "output": 162
+      },
+      "capabilities": null,
+      "privacy": {
+        "training": false,
+        "validUntil": null
+      },
+      "contextWindow": null,
+      "id": null,
+      "provider": null
     }
   ],
   "freeModels": [
