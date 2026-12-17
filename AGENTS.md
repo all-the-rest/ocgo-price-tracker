@@ -52,7 +52,6 @@ pnpm typecheck        # nur tsc --noEmit
 |---|---|
 | `data/latest.json`-Beispiel/Feldregeln, alle Scraper-/Changelog-Details, Privacy/Capabilities/Peak-Legacy | `docs/agents/data-scraper.md` |
 | UI-Seiten im Detail, Prerender/Hydration, Head-SEO, Test-Inventar | `docs/agents/ui-seo.md` |
-| CodeGraph-Setup (Binary, Shell, MCP-Wiring, Neustart) | `docs/agents/codegraph.md` |
 
 ## Datenmodell (Kurzregeln)
 
