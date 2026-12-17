@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-16T17:07:34.518Z",
+  "fetchedAt": "2026-12-17T23:33:43.580Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1087,7 +1087,7 @@
         "retentionDays": false,
         "validUntil": null
       },
-      "contextWindow": 262144,
+      "contextWindow": 1048576,
       "id": "opencode-go/iceman-contributor-free",
       "provider": null
     },
