@@ -44,13 +44,9 @@ pnpm preview          # dist/ lokal serven
 pnpm typecheck        # nur tsc --noEmit
 ```
 
-## CodeGraph (Code-Intelligenz)
-
-Bei Code-Fragen/Edits **vor** grep/Read `codegraph explore` nutzen, wenn `codegraph status` einen initialisierten SQLite-Index meldet (auto-sync ~1 s; Shell + MCP-Tool `codegraph_explore` liefern Verbatim-Sources inkl. Call-Paths). **Wenn kein Index initialisiert ist:** komplett überspringen — Indexieren ist alleinige Entscheidung des Users (ggf. `codegraph init`); Setup/Wiring/Shell-Befehle: `docs/agents/codegraph.md`.
-
-- **Changelog-Git-History:** Änderungen an `CHANGELOG.json`+`data`+`src/data` committet/pusht die CI; ein Lauf **ohne** Änderungen erzeugt **keinen Commit** (Daten bleiben unangetastet), deployt aber trotzdem.
-
-## Referenzen (on demand lesen)
+> **Changelog-Git-History:** `CHANGELOG.json` (strukturierte Änderungs-Events) wird bei Änderungen vom CI committet und gepusht
+> (`git add CHANGELOG.json data src/data`) → vollständige Git-History der Preisänderungen. Ein Lauf **ohne** Änderungen erzeugt
+> **keinen Commit** (keine Daten-Diffs, `data/latest.json`/`data/history.json` bleiben unangetastet); die Website wird trotzdem täglich deployed.
 
 | Aufgabe | Zuerst lesen |
 |---|---|
