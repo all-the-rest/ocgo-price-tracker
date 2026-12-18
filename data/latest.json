@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-17T23:33:43.580Z",
+  "fetchedAt": "2026-12-18T19:09:30.477Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1782,6 +1782,32 @@
       "name": "Gemini Decision 2",
       "tier": null,
       "input": 0.1,
+      "output": 0,
+      "cachedRead": null,
+      "cachedWrite": null,
+      "usage": {
+        "go": 10,
+        "go-plus": 40,
+        "go-teams": 15
+      },
+      "pattern": {
+        "input": 800,
+        "cachedRead": 50000,
+        "output": 162
+      },
+      "capabilities": null,
+      "privacy": {
+        "training": false,
+        "validUntil": null
+      },
+      "contextWindow": null,
+      "id": null,
+      "provider": null
+    },
+    {
+      "name": "Jev 1.16",
+      "tier": null,
+      "input": 0.021,
       "output": 0,
       "cachedRead": null,
       "cachedWrite": null,
