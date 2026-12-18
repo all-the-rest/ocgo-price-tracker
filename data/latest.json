@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-18T19:09:30.477Z",
+  "fetchedAt": "2026-12-18T23:48:21.528Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1688,8 +1688,7 @@
           "text",
           "image",
           "video",
-          "pdf",
-          "audio"
+          "pdf"
         ],
         "output": [
           "text"
@@ -1704,7 +1703,7 @@
       },
       "contextWindow": 1048576,
       "id": "opencode-go/muse-ember-1.1",
-      "provider": "Meta"
+      "provider": "Muse Ember"
     },
     {
       "name": "DeepSeek V4.1 Flash 1214 Fast",
