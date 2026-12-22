@@ -4,6 +4,8 @@ import { HEADING_IDS } from "../headings";
 import Heading, { AnchorLink } from "./Heading";
 import type { Basis, HolidayCalendars, Model, PeakRules, Plan } from "../types";
 import { fmt, fmtContextWindow, fmtPricing, modelAnchorId } from "../util";
+import { historySlug } from "../history";
+import { pagePath } from "../routes";
 import { fieldPrice, formatTokens, formatReqPerMonth, requestCost, requestsPerMonth, usageOf, usageBadgeClass } from "../weighted";
 import { actualPaid } from "../fees";
 import { CapabilityBadges, CapabilityFilter, capsOf, type CapId } from "../capabilities";
@@ -249,6 +251,14 @@ export default function PriceTable(props: PriceTableProps) {
                     <Show when={m.id}>
                       {(id) => <ModelId id={id()} t={props.t} />}
                     </Show>
+                    <a
+                      href={pagePath({ page: "model", slug: historySlug(m.name, m.tier) }, props.lang)}
+                      class="inline-flex translate-y-px items-center text-base-content/50 hover:text-primary focus:text-primary"
+                      aria-label={props.t.historyModelLink}
+                      title={props.t.historyModelLink}
+                    >
+                      <span class="icon-[material-symbols--monitoring] h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
                     <AnchorLink id={modelAnchorId(m)} label={props.t.modelPermalink} title={props.t.modelPermalink} />
                   </span>
                   <Show when={m.provider || m.contextWindow != null}>
@@ -343,12 +353,18 @@ export default function PriceTable(props: PriceTableProps) {
 
   return (
     <section id={HEADING_IDS.prices} class="mt-10">
-      <div class="flex items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <Heading anchor={HEADING_IDS.prices}>{props.t.headingPrices}</Heading>
-        <button class="btn btn-sm" onClick={openShareDialog} aria-haspopup="dialog">
-          <span class="icon-[material-symbols--share] h-4 w-4" aria-hidden="true" />
-          {props.t.share}
-        </button>
+        <div class="flex items-center gap-2">
+          <a class="btn btn-sm" href={pagePath({ page: "models" }, props.lang)}>
+            <span class="icon-[material-symbols--monitoring] h-4 w-4" aria-hidden="true" />
+            {props.t.historyNav}
+          </a>
+          <button class="btn btn-sm" onClick={openShareDialog} aria-haspopup="dialog">
+            <span class="icon-[material-symbols--share] h-4 w-4" aria-hidden="true" />
+            {props.t.share}
+          </button>
+        </div>
       </div>
 
       <div class="mt-4 flex flex-wrap items-center gap-3">

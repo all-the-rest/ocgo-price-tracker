@@ -118,6 +118,35 @@ async function main() {
       } catch (e) { fail(`${route}: ${e instanceof Error ? e.message : String(e)}`); }
     }
 
+    // Modell-Verlauf: Übersicht je Sprache + eine echte Detailseite (Slug aus
+    // der Übersicht abgeleitet, damit keine generierten Namen gepinnt werden).
+    for (const route of ["/models/", "/de/models/"]) {
+      try {
+        const res = await fetch(`${BASE}${route}`);
+        if (!res.ok) fail(`GET ${route} → HTTP ${res.status}`);
+        else {
+          const page = await res.text();
+          if (!page.includes('id="history-index"')) fail(`${route} enthält keinen eingebetteten History-Index`);
+          else if (!page.includes("<h1")) fail(`${route} enthält kein <h1>`);
+          else {
+            ok(`GET ${route} → 200, Verlaufs-Übersicht vorgerendert`);
+            const link = page.match(/href="((?:\/de)?\/models\/[^"?#]+\/)"/);
+            if (!link) fail(`${route} verlinkt keine Detailseite`);
+            else {
+              const detail = await fetch(`${BASE}${link[1]}`);
+              if (!detail.ok) fail(`GET ${link[1]} → HTTP ${detail.status}`);
+              else {
+                const html = await detail.text();
+                if (!html.includes('id="history-series"')) fail(`GET ${link[1]} ohne eingebettete Serie`);
+                else if (!html.includes("<svg")) fail(`GET ${link[1]} ohne SVG-Diagramm`);
+                else ok(`GET ${link[1]} → 200, Detailseite mit SVG + eingebetteten Daten`);
+              }
+            }
+          }
+        }
+      } catch (e) { fail(`${route}: ${e instanceof Error ? e.message : String(e)}`); }
+    }
+
     // SEO-Dateien.
     for (const file of ["robots.txt", "sitemap.xml"]) {
       try {

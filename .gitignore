@@ -7,6 +7,8 @@ tests/.ssr-allowance/
 tests/.ssr-allowance-page/
 tests/.ssr-peak/
 tests/.ssr-anchor/
+tests/.ssr-history/
+tests/.ssr-history-page/
 .ssr-build/
 test-results/
 playwright-report/

@@ -108,6 +108,38 @@ export const uiReviewConfig: UiReviewConfig = {
       note: "Deutsche Variante der planübergreifenden Modelllimits.",
       expectedTitle: "Monatliche Modellnutzung — OpenCode Go",
     },
+    {
+      name: "models",
+      path: "/models/",
+      states: ["filled"],
+      elements: ['[data-testid="history-overview-table"]'],
+      note: "Übersicht aller normalisierten Modelle (aktuell + historisch) mit Filter.",
+      expectedTitle: "Model History & Price Development — OpenCode Go",
+    },
+    {
+      name: "models-de",
+      path: "/de/models/",
+      states: ["filled"],
+      elements: ['[data-testid="history-overview-table"]'],
+      note: "Deutsche Verlaufs-Übersicht (i18n der neuen Seite).",
+      expectedTitle: "Modell-Verlauf & Preisentwicklung — OpenCode Go",
+    },
+    {
+      name: "models-dark",
+      path: "/models/?theme=dark",
+      states: ["filled"],
+      elements: ['[data-testid="history-overview-table"]'],
+      note: "Übersicht im dunklen Theme.",
+      expectedTitle: "Model History & Price Development — OpenCode Go",
+    },
+    {
+      name: "models-de-dark",
+      path: "/de/models/?theme=dark",
+      states: ["filled"],
+      elements: ['[data-testid="history-overview-table"]'],
+      note: "Deutsche Übersicht im dunklen Theme.",
+      expectedTitle: "Modell-Verlauf & Preisentwicklung — OpenCode Go",
+    },
   ],
 };
 

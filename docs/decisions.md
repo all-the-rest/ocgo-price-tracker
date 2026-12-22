@@ -23,6 +23,55 @@ Anlass: Auftrag „Decision Modelle in eigene Tabelle. Permalink zur Modell id p
 Embedding-Modelle in der Haupttabelle lassen; Permalink nur bei `m.id` oder als
 `?model=`-Query-Param (Null-ID-Problem, letzterer zusätzlich aufwendiger).
 
+## Entscheidungen 2026-12-22 — Modell-Verlauf mit Diagrammen
+
+Anlass: Auftrag „Modell-Historie als Unterseiten mit Inline-SVG-Diagrammen
+(Preise, Allowance), Übersicht aller aktuellen und historischen Modelle, verlinkt
+von der Home-Seite.“
+
+- [x] **Normalisierung als reine Heuristik** (`normalizeHistoryName`): eigenständige
+  Ziffern-Tokens mit ≥ 3 Stellen (Datum/Build, `1214`, `1017`) und `NN% off`
+  fliegen raus; Versionsnummern (`V4` ≠ `V4.1`), Peak/Off-Peak, Fast, Free,
+  Contributor, Preview und Tier bleiben in der Identität. `50% off` ist ein
+  Tier-Wert und gruppiert auf die Basis-Identität. Grund: History-Namen sind frei
+  gewachsene Anzeige-Strings; kurze Zahlen (`Kimi K2.6`, `GPT 5.6`, `Jev 1.14`)
+  sind Modellnamen, lange eigenständige Tokens dagegen Datumsstempel.
+- [x] **Keine Zwischendateien**: Die Ableitung lebt in `src/history.ts` (Solid-frei,
+  testbar); `scripts/prerender.mjs` leitet den Datensatz einmal aus dem SSR-Bundle
+  ab, der Dev-Server bekommt eine Vite-Middleware (`historyDevApi`). Grund: kein
+  gitignored Artefakt, das beim Dev-Start/Test fehlt oder veraltet.
+- [x] **Tages-Dedupe pro Modell, nicht global**: Ein Punkt je UTC-Tag und Modell
+  (letzter Snapshot gewinnt). Ein globales „letzter Snapshot je Tag“ verliert
+  Modelle, die am selben Tag vor einem anderen verschwinden; Roh-Snapshots werden
+  weiterhin gezählt. Lücken zwischen erstem/letztem Auftreten werden als leere
+  Punkte gefüllt, damit die Linie bricht statt zu verbinden.
+- [x] **Skalares `usage` → Plan `go`** (Legacy-Snapshots ohne Plan-Map), `null` =
+  unbegrenzt, fehlender Plan-Schlüssel = Lücke (nicht 0). Grund: `go` war der
+  einzige Plan der Legacy-Snapshots; 0 würde unbegrenzte Nutzung falsch als
+  ausgeschöpft darstellen.
+- [x] **100 %-Referenz als historische Treppe** aus der jeweiligen
+  `creditsMonthly` (inkl. alter $80-Go-Guthaben), nicht als heutige Konstante:
+  sonst lägen alte Punkte falsch relativ zur Referenz.
+- [x] **Einbettung per JSON-Script-Tag** (`history-index`/`history-series`) statt
+  `data/history.json` im Bundle: nur die eigene Seite bekommt ihre Serie, SSR und
+  Client hydrieren aus derselben Quelle (gleiches Markup). Der Client liest das
+  JSON während der Hydration aus dem DOM (das Markup ist dann vollständig geparst).
+- [x] **Slug = normalisierter Name + Tier** mit kodierten Vergleichszeichen
+  (`≤`→`lte`, `>`→`gt`); eine Build-Invariante wirft bei Kollisionen, statt zwei
+  Modelle auf eine URL zu legen.
+- [x] **Handgeschriebenes Inline-SVG** statt Chart-Lib: keine externen Libs/Fonts
+  (Projektregel), vollständig vorgerendert lesbar, Tooltip/Crosshair erst nach
+  der Hydration.
+- [x] **Verifikation:** `pnpm typecheck`, `pnpm test` (360), `pnpm build`,
+  `pnpm smoke`, `ratchet check` 6/6, `pnpm test:screenshots` (neue Specs grün;
+  nur die 2 vorbestehenden Share-Card-Geometrie-Fehler in dieser Umgebung).
+
+**Verworfen:** globales Tages-Dedupe (verliert Modelle); Chart-Lib oder
+CDN-Abhängigkeit; `history.json` ins Client-Bundle importieren oder als
+statisches Asset ausliefern (jede Seite soll nur ihre Serie kennen); generierte
+Zwischendateien in `src/data/` (Dev/Test müssten sie erst erzeugen); Feiertags-
+Overrides oder eine Modell-Wissensbasis für die Namens-Normalisierung.
+
 ## Entscheidungen 2026-12-14 — Quellenwiderspruch `go.training` an OpenCode melden
 - [x] **Meldung als öffentlicher GitHub-Bug-Report** bei `anomalyco/opencode`
   (https://github.com/anomalyco/opencode/issues/70857) statt nur per E-Mail: Es gibt keine

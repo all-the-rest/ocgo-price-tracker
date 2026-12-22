@@ -113,7 +113,9 @@ Head-SEO änderst. Die verbindlichen Kurzregeln stehen in `AGENTS.md`.
   — ohne `window._$HY` scheitert `hydrate()`.
 - **Sprach-Subrouten:** `dist/index.html` (en) und `dist/de/index.html` (de), dazu
   `dist/allowances/index.html` und `dist/de/allowances/index.html` für die
-  Vergleichsseite. SSR rendert beide Sprachen (`renderApp(lang)`), `base: "/"`
+  Vergleichsseite sowie `dist/models/index.html` und je normalisiertem Modell
+  `dist/models/<slug>/index.html` (de unter `dist/de/...`) für den Modell-Verlauf.
+  SSR rendert beide Sprachen (`renderApp(lang)`), `base: "/"`
   (absolute Assets, sonst brechen Pfade unter `/de/`). Client-Erstrender =
   Pfad-Sprache, gespeicherte Sprache/`?lang=…`/Sortierung/Filter erst nach der
   Hydration. `?lang=de|en` bleibt Alias; URL wird auf die Pfadform normalisiert.
@@ -128,9 +130,50 @@ Head-SEO änderst. Die verbindlichen Kurzregeln stehen in `AGENTS.md`.
   `dist/robots.txt` und `dist/sitemap.xml` (beide Sprachen).
 - **Tests:** `tests/seo.test.mjs` prüft `dist/` (skip ohne Build);
   `scripts/smoke.mjs` prüft nach dem Build `/`, `/de/`, `/allowances/`,
-  `/de/allowances/`, `robots.txt`, `sitemap.xml`, `<h1>`, JSON-LD und
+  `/de/allowances/`, `/models/`, `/de/models/`, eine Detailseite (Link aus der
+  Übersicht abgeleitet), `robots.txt`, `sitemap.xml`, `<h1>`, JSON-LD und
   vorgerendertes Markup in `#root`. `pnpm test` läuft in CI vor dem Build auf
   `push`/`pull_request` → die CI-Post-Build-Absicherung übernimmt der Smoke-Test.
+
+## Modell-Verlauf (`/models/`, `/models/<slug>/`)
+
+- **Quelle:** `data/history.json` (append-only Snapshots, `{snapshots:[…]}`) plus
+  `data/latest.json` nur für den aktuellen Katalog/Status. `data/latest.json`
+  bleibt die einzige Preisquelle der Home-Seite; die History-Seiten zeigen
+  ausschließlich Verläufe.
+- **Ableitung:** reine, Solid-freie Logik in `src/history.ts`
+  (`buildHistoryDataset`). Kein Zwischenartefakt auf Platte: `scripts/prerender.mjs`
+  leitet den Datensatz einmal aus dem SSR-Bundle ab (`buildHistoryDataset` wird
+  über `src/ssr-entry.tsx` exportiert) und rendert alle Routen daraus. Im
+  Dev-Server liefert eine Vite-Middleware (`historyDevApi` in `vite.config.ts`)
+  `/__history/index.json` und `/__history/<slug>.json`; der Fetch-Zweig ist
+  `import.meta.env.DEV`-geschützt und wird aus Produktions-Bundles entfernt.
+- **Normalisierung:** Namens-Tokens mit ≥ 3 Ziffern (Datum/Build, z. B. `1214`,
+  `1017`) und `NN% off` werden entfernt; Versionsnummern (`V4` ≠ `V4.1`), Peak/
+  Off-Peak, Fast, Free, Contributor, Preview und Tier (`≤/> … tokens`) bleiben
+  Teil der Identität. `50% off` ist ein Tier-Wert und wird auf die Basis-Identität
+  normalisiert. Die Identität ist Name + Tier; der Slug entsteht daraus mit
+  kodierten Vergleichszeichen (`≤`→`lte`, `>`→`gt` …), Kollisionen wirft der
+  Build. Die Regel ist bewusst heuristisch (keine Modell-Wissensbasis).
+- **Serie:** ein Punkt je Modell und UTC-Tag (letzter Snapshot des Tages
+  gewinnt, Roh-Snapshots werden weiter gezählt), Lücken zwischen erstem und
+  letztem Auftreten werden als leere Punkte gefüllt (Linie bricht statt zu
+  verbinden). Skalares `usage` (Legacy) gehört zu Plan `go`; `usage`-Map: `null`
+  = unbegrenzt, fehlender Plan-Schlüssel = Lücke (nicht 0).
+- **Einbettung:** Übersicht und Detailseite schreiben ihren Index bzw. ihre Serie
+  als `<script type="application/json" id="history-index">` /
+  `id="history-series">` ins Markup (`embeddedJson` escaped `<`, `>`, `&`); der
+  Client liest sie während der Hydration aus dem DOM (das Markup ist dann
+  vollständig geparst). `data/history.json` selbst
+  gelangt nie ins Client-Bundle (Test in `tests/history.test.mjs`).
+- **Diagramme:** handgeschriebenes Inline-SVG (`src/components/HistoryChart.tsx`,
+  keine Chart-Lib/CDN), beim Prerender vollständig gerendert (ohne JS lesbar),
+  nach der Hydration mit Crosshair/Tooltip; Preis-Charts je Metrik (Cached Write
+  nur bei vorhandenen Werten), Allowance-Chart mit Plan-Tabs und gestrichelten
+  100 %-Referenzlinien aus der historischen `creditsMonthly`-Treppe.
+- **Home-Einstieg:** nur ein kleines Diagramm-Icon je Modellzeile in allen drei
+  Preistabellen (neben Copy/`#`, `aria-label`/`title` de/en) plus ein Button
+  „Modell-Verlauf“ im Preise-Header; der Modellname bleibt Text.
 
 ## Test-Inventar
 
@@ -145,7 +188,12 @@ Head-SEO änderst. Die verbindlichen Kurzregeln stehen in `AGENTS.md`.
   `tests/allowance-page.test.mjs`, `tests/plans.test.mjs`,
   `tests/headings.test.mjs`, `tests/og.test.mjs`, `tests/seo.test.mjs`,
   `tests/gh-retry.test.mjs`, `tests/release-notes.test.mjs`,
-  `tests/release-sync.test.mjs`.
+  `tests/release-sync.test.mjs`, `tests/history.test.mjs` (Normalisierung,
+  Gruppierung, Tages-Dedupe, scalar→go, Lücken, leere Felder, Slug-Eindeutigkeit,
+  kein `history.json`-Import in `src/`) und `tests/history-page.test.mjs`
+  (SSR der Übersicht/Detailseite: SVG + eingebettete Daten, de/en,
+  Unbekannt-Slug-Fallback). Screenshot-Suite: `tests/screenshots/history.spec.ts`
+  (Detailseite en/de × hell/dunkel × Desktop/Mobil, Filter- und Plan-Wechsel).
 - Scraper-Tests (`tests/scrape.test.mjs`) decken Wochentags-Scope de+en,
   Wochenend- und Feiertags-Auszug, Parser-Fehlerfälle sowie die Invarianten aus
   `PeakRuleSchema`, `HolidayCalendarSchema` und `SnapshotSchema` in

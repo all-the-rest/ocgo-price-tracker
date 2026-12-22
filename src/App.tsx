@@ -16,6 +16,10 @@ import Legal from "./components/Legal";
 import Footer from "./components/Footer";
 import ShareDialog from "./components/ShareDialog";
 import AllowancePage from "./components/AllowancePage";
+import ModelsOverview from "./components/ModelsOverview";
+import ModelHistoryPage from "./components/ModelHistoryPage";
+import { parsePagePath, type PageRoute } from "./routes";
+import type { HistoryIndexEntry, HistoryModelSeries } from "./history";
 import dataJson from "../data/latest.json";
 import changelogJson from "./data/changelog.json";
 
@@ -127,7 +131,12 @@ function initialDark(): boolean {
 interface AppProps {
   /** Beim Prerender erzwungene Sprache (Server). Client leitet sie aus dem Pfad ab. */
   initialLang?: Lang;
-  initialAllowance?: boolean;
+  /** Beim Prerender erzwungene Route (Server). Client leitet sie aus dem Pfad ab. */
+  initialPage?: PageRoute;
+  /** Nur beim Prerender: Index für die Übersicht (Client liest das eingebettete JSON). */
+  historyIndex?: HistoryIndexEntry[];
+  /** Nur beim Prerender: Serie der Detailseite (Client liest das eingebettete JSON). */
+  historyModel?: HistoryModelSeries | null;
 }
 
 export default function App(props: AppProps = {}) {
@@ -158,9 +167,13 @@ export default function App(props: AppProps = {}) {
   const [showFreeTraining, setShowFreeTraining] = createSignal(true);
 
   const t = () => i18n[lang()];
-  const allowancePage = () => props.initialAllowance ?? /\/allowances\/?$/.test(typeof window === "undefined" ? "/" : window.location.pathname);
+  const page = (): PageRoute =>
+    props.initialPage ?? parsePagePath(typeof window === "undefined" ? "/" : window.location.pathname);
+  const allowancePage = () => page().page === "allowances";
+  const modelSlug = () => (page().page === "model" ? (page() as { page: "model"; slug: string }).slug : "");
   createEffect(() => {
     if (allowancePage()) document.title = t().allowanceDocumentTitle;
+    else if (page().page === "models") document.title = t().modelsDocumentTitle;
   });
   onMount(() => {
     // Gespeicherte Sprache, `?lang=…` und alle weiteren Query-Parameter erst
@@ -233,29 +246,33 @@ export default function App(props: AppProps = {}) {
 
   createEffect(() => {
     const p = new URLSearchParams(window.location.search);
-    if (planId() === DEFAULT_PLAN_ID) p.delete("plan");
-    else p.set("plan", planId());
-    if (allowancePlanId() === (data.plans ?? [])[0]?.id) p.delete("allowancePlan");
-    else p.set("allowancePlan", allowancePlanId());
-    const s = sort();
-    if (s.field === "cost" && s.dir === 1) p.delete("sort");
-    else p.set("sort", `${s.field}:${s.dir === 1 ? "asc" : "desc"}`);
-    const fs = freeSort();
-    if (fs.field === "availableFrom" && fs.dir === -1) p.delete("fsort");
-    else p.set("fsort", `${fs.field}:${fs.dir === 1 ? "asc" : "desc"}`);
-    const ps = privacySort();
-    if (ps.field === "tier" && ps.dir === 1) p.delete("psort");
-    else p.set("psort", `${ps.field}:${ps.dir === 1 ? "asc" : "desc"}`);
-    if (basis() === defaultBasis) p.delete("basis");
-    else p.set("basis", basis());
     // Sprache steckt jetzt im Pfad (`/` bzw. `/de/`) — den Alias `?lang`
     // entfernen, damit die kanonische URL eindeutig bleibt (alte Links werden
     // beim Laden weiterhin akzeptiert, siehe onMount).
     p.delete("lang");
-    if (caps().length === 0) p.delete("cap");
-    else p.set("cap", caps().join(","));
-    if (freeCaps().length === 0) p.delete("fcap");
-    else p.set("fcap", freeCaps().join(","));
+    // Die Main-Page-Parameter gehören nur zu / und /allowances/. Die
+    // Modell-Verlauf-Seiten (/models/…) behalten ihre URL unangetastet.
+    if (page().page === "home" || page().page === "allowances") {
+      if (planId() === DEFAULT_PLAN_ID) p.delete("plan");
+      else p.set("plan", planId());
+      if (allowancePlanId() === (data.plans ?? [])[0]?.id) p.delete("allowancePlan");
+      else p.set("allowancePlan", allowancePlanId());
+      const s = sort();
+      if (s.field === "cost" && s.dir === 1) p.delete("sort");
+      else p.set("sort", `${s.field}:${s.dir === 1 ? "asc" : "desc"}`);
+      const fs = freeSort();
+      if (fs.field === "availableFrom" && fs.dir === -1) p.delete("fsort");
+      else p.set("fsort", `${fs.field}:${fs.dir === 1 ? "asc" : "desc"}`);
+      const ps = privacySort();
+      if (ps.field === "tier" && ps.dir === 1) p.delete("psort");
+      else p.set("psort", `${ps.field}:${ps.dir === 1 ? "asc" : "desc"}`);
+      if (basis() === defaultBasis) p.delete("basis");
+      else p.set("basis", basis());
+      if (caps().length === 0) p.delete("cap");
+      else p.set("cap", caps().join(","));
+      if (freeCaps().length === 0) p.delete("fcap");
+      else p.set("fcap", freeCaps().join(","));
+    }
     const qs = p.toString();
     const base = langPath(lang());
     const url = (qs ? base + "?" + qs : base) + window.location.hash;
@@ -269,7 +286,19 @@ export default function App(props: AppProps = {}) {
         <Show when={allowancePage()}>
           <AllowancePage models={data.models} plans={allPlans(data)} lang={lang()} t={t()} selectedPlan={allowancePlanId()} onSelectPlan={setAllowancePlanId} />
         </Show>
-        <Show when={!allowancePage()}>
+        <Show when={page().page === "models"}>
+          <ModelsOverview index={props.historyIndex} lang={lang()} t={t()} />
+        </Show>
+        <Show when={page().page === "model"}>
+          <ModelHistoryPage
+            slug={modelSlug()}
+            series={props.historyModel}
+            lang={lang()}
+            t={t()}
+            plans={allPlans(data)}
+          />
+        </Show>
+        <Show when={page().page === "home"}>
         <Hero
           t={t()}
           modelCount={data.models.length}
