@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-22T17:06:21.427Z",
+  "fetchedAt": "2026-12-22T19:40:48.364Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -121,6 +121,7 @@
     {
       "name": "DeepSeek V4.1 Flash 1214",
       "tier": "Off-Peak",
+      "type": "chat",
       "input": 0.15,
       "output": 0.6,
       "cachedRead": 0.003,
@@ -158,6 +159,7 @@
     {
       "name": "DeepSeek V4.1 Flash 1214",
       "tier": "Peak",
+      "type": "chat",
       "input": 0.3,
       "output": 1.2,
       "cachedRead": 0.006,
@@ -195,6 +197,7 @@
     {
       "name": "DeepSeek V4 Pro",
       "tier": "Off-Peak",
+      "type": "chat",
       "input": 0.66,
       "output": 1.98,
       "cachedRead": 0.022,
@@ -231,6 +234,7 @@
     {
       "name": "DeepSeek V4 Pro",
       "tier": "Peak",
+      "type": "chat",
       "input": 1.32,
       "output": 3.96,
       "cachedRead": 0.044,
@@ -267,6 +271,7 @@
     {
       "name": "GLM-5.3",
       "tier": null,
+      "type": "chat",
       "input": 1.4,
       "output": 4.4,
       "cachedRead": 0.26,
@@ -303,6 +308,7 @@
     {
       "name": "Grok 4.7",
       "tier": "≤ 200K tokens",
+      "type": "chat",
       "input": 2,
       "output": 6,
       "cachedRead": 0.5,
@@ -340,6 +346,7 @@
     {
       "name": "Grok 4.7",
       "tier": "> 200K tokens",
+      "type": "chat",
       "input": 4,
       "output": 12,
       "cachedRead": 1,
@@ -377,6 +384,7 @@
     {
       "name": "GLM-5.3-Flash",
       "tier": null,
+      "type": "chat",
       "input": 0.15,
       "output": 0.5,
       "cachedRead": 0.03,
@@ -415,6 +423,7 @@
     {
       "name": "GPT 5.6 Luna",
       "tier": "≤ 272K tokens",
+      "type": "chat",
       "input": 0.2,
       "output": 1.2,
       "cachedRead": 0.02,
@@ -453,6 +462,7 @@
     {
       "name": "GPT 5.6 Luna",
       "tier": "> 272K tokens",
+      "type": "chat",
       "input": 0.4,
       "output": 1.8,
       "cachedRead": 0.04,
@@ -491,6 +501,7 @@
     {
       "name": "GPT 6 Luna",
       "tier": "≤ 272K tokens",
+      "type": "chat",
       "input": 0.1,
       "output": 0.5,
       "cachedRead": 0.01,
@@ -529,6 +540,7 @@
     {
       "name": "GPT 6 Luna",
       "tier": "> 272K tokens",
+      "type": "chat",
       "input": 0.2,
       "output": 0.75,
       "cachedRead": 0.02,
@@ -567,6 +579,7 @@
     {
       "name": "Claude Haiku 5.5",
       "tier": "≤ 100K tokens",
+      "type": "chat",
       "input": 0.1,
       "output": 0.5,
       "cachedRead": 0.01,
@@ -605,6 +618,7 @@
     {
       "name": "Claude Haiku 5.5",
       "tier": "> 100K tokens",
+      "type": "chat",
       "input": 0.5,
       "output": 2.5,
       "cachedRead": 0.05,
@@ -643,6 +657,7 @@
     {
       "name": "Kimi K3",
       "tier": null,
+      "type": "chat",
       "input": 3,
       "output": 15,
       "cachedRead": 0.3,
@@ -681,6 +696,7 @@
     {
       "name": "MiMo V2.6 Flash",
       "tier": null,
+      "type": "chat",
       "input": 0.14,
       "output": 0.28,
       "cachedRead": 0.0028,
@@ -720,6 +736,7 @@
     {
       "name": "MiMo V2.6 Pro",
       "tier": null,
+      "type": "chat",
       "input": 0.435,
       "output": 0.87,
       "cachedRead": 0.003625,
@@ -759,6 +776,7 @@
     {
       "name": "MiniMax M3",
       "tier": "≤ 512K tokens",
+      "type": "chat",
       "input": 0.3,
       "output": 1.2,
       "cachedRead": 0.06,
@@ -797,6 +815,7 @@
     {
       "name": "MiniMax M3",
       "tier": "> 512K tokens",
+      "type": "chat",
       "input": 0.6,
       "output": 2.4,
       "cachedRead": 0.12,
@@ -835,6 +854,7 @@
     {
       "name": "MiniMax M3.1 Flash",
       "tier": null,
+      "type": "chat",
       "input": 0.15,
       "output": 0.6,
       "cachedRead": 0.015,
@@ -873,6 +893,7 @@
     {
       "name": "Qwen3.8 Max",
       "tier": null,
+      "type": "chat",
       "input": 2,
       "output": 6,
       "cachedRead": 0.25,
@@ -910,6 +931,7 @@
     {
       "name": "Qwen3.8 Flash",
       "tier": null,
+      "type": "chat",
       "input": 0.15,
       "output": 0.47,
       "cachedRead": 0.016,
@@ -948,6 +970,7 @@
     {
       "name": "Qwen3.7 Plus",
       "tier": "≤ 256K tokens",
+      "type": "chat",
       "input": 0.4,
       "output": 1.6,
       "cachedRead": 0.04,
@@ -986,6 +1009,7 @@
     {
       "name": "Qwen3.7 Plus",
       "tier": "> 256K tokens",
+      "type": "chat",
       "input": 1.2,
       "output": 4.8,
       "cachedRead": 0.12,
@@ -1024,6 +1048,7 @@
     {
       "name": "Kimi K3.1 Pro",
       "tier": null,
+      "type": "chat",
       "input": 2,
       "output": 10,
       "cachedRead": 0.2,
@@ -1062,6 +1087,7 @@
     {
       "name": "Iceman Contributor Free",
       "tier": null,
+      "type": "chat",
       "input": 0,
       "output": 0,
       "cachedRead": 0,
@@ -1094,6 +1120,7 @@
     {
       "name": "Gemini 4 Argon",
       "tier": null,
+      "type": "chat",
       "input": 4,
       "output": 20,
       "cachedRead": 0.2,
@@ -1134,6 +1161,7 @@
     {
       "name": "Hy4",
       "tier": null,
+      "type": "chat",
       "input": 0.834,
       "output": 2.501,
       "cachedRead": 0.042,
@@ -1171,6 +1199,7 @@
     {
       "name": "Qwen4 Max",
       "tier": null,
+      "type": "chat",
       "input": 1.5,
       "output": 4.5,
       "cachedRead": 0.075,
@@ -1210,6 +1239,7 @@
     {
       "name": "LongCat-2.5",
       "tier": null,
+      "type": "chat",
       "input": 0.3,
       "output": 1.2,
       "cachedRead": 0.006,
@@ -1247,6 +1277,7 @@
     {
       "name": "Step 5",
       "tier": null,
+      "type": "chat",
       "input": 1,
       "output": 2.7,
       "cachedRead": 0.1,
@@ -1285,6 +1316,7 @@
     {
       "name": "Jev 1.14",
       "tier": null,
+      "type": "decision",
       "input": 0.042,
       "output": 0,
       "cachedRead": null,
@@ -1311,6 +1343,7 @@
     {
       "name": "Gemini Decision 1",
       "tier": null,
+      "type": "decision",
       "input": 0.1,
       "output": 0,
       "cachedRead": null,
@@ -1337,6 +1370,7 @@
     {
       "name": "GPT-6 Luna Decision",
       "tier": "≤ 272K tokens",
+      "type": "decision",
       "input": 0.1,
       "output": 0,
       "cachedRead": 0.01,
@@ -1363,6 +1397,7 @@
     {
       "name": "GPT-6 Luna Decision",
       "tier": "> 272K tokens",
+      "type": "decision",
       "input": 0.2,
       "output": 0,
       "cachedRead": 0.02,
@@ -1389,6 +1424,7 @@
     {
       "name": "text-embedding-3-small",
       "tier": null,
+      "type": "embedding",
       "input": 0.02,
       "output": 0,
       "cachedRead": null,
@@ -1415,6 +1451,7 @@
     {
       "name": "Qwen3 Embedding 8B",
       "tier": null,
+      "type": "embedding",
       "input": 0.01,
       "output": 0,
       "cachedRead": null,
@@ -1450,6 +1487,7 @@
     {
       "name": "Gemini Embedding 2",
       "tier": null,
+      "type": "embedding",
       "input": 0.2,
       "output": 0,
       "cachedRead": null,
@@ -1489,6 +1527,7 @@
     {
       "name": "Hy4 flash",
       "tier": null,
+      "type": "chat",
       "input": 0.07,
       "output": 0.281,
       "cachedRead": 0.003,
@@ -1526,6 +1565,7 @@
     {
       "name": "Beam Contributor",
       "tier": null,
+      "type": "chat",
       "input": 0,
       "output": 0,
       "cachedRead": 0,
@@ -1558,6 +1598,7 @@
     {
       "name": "GLM-5.4",
       "tier": null,
+      "type": "chat",
       "input": 1.4,
       "output": 4.4,
       "cachedRead": 0.26,
@@ -1597,6 +1638,7 @@
     {
       "name": "MiniMax M4",
       "tier": null,
+      "type": "chat",
       "input": 0.8,
       "output": 3.1,
       "cachedRead": 0.05,
@@ -1635,6 +1677,7 @@
     {
       "name": "SubQ Savant 1.4 Free",
       "tier": null,
+      "type": "chat",
       "input": 0,
       "output": 0,
       "cachedRead": 0,
@@ -1669,6 +1712,7 @@
     {
       "name": "Muse Ember 1.1",
       "tier": null,
+      "type": "chat",
       "input": 0.07,
       "output": 0.35,
       "cachedRead": 0.002,
@@ -1708,6 +1752,7 @@
     {
       "name": "DeepSeek V4.1 Flash 1214 Fast",
       "tier": "Off-Peak",
+      "type": "chat",
       "input": 0.3,
       "output": 1.2,
       "cachedRead": 0.006,
@@ -1744,6 +1789,7 @@
     {
       "name": "DeepSeek V4.1 Flash 1214 Fast",
       "tier": "Peak",
+      "type": "chat",
       "input": 0.6,
       "output": 2.4,
       "cachedRead": 0.012,
@@ -1780,6 +1826,7 @@
     {
       "name": "Gemini Decision 2",
       "tier": null,
+      "type": "decision",
       "input": 0.1,
       "output": 0,
       "cachedRead": null,
@@ -1806,6 +1853,7 @@
     {
       "name": "Jev 1.16",
       "tier": null,
+      "type": "decision",
       "input": 0.021,
       "output": 0,
       "cachedRead": null,
@@ -1832,6 +1880,7 @@
     {
       "name": "GLM-5.3 Fast",
       "tier": null,
+      "type": "chat",
       "input": 2.8,
       "output": 8.8,
       "cachedRead": 0.52,
@@ -1867,6 +1916,7 @@
     {
       "name": "Kimi K3.1 Pro Fast",
       "tier": null,
+      "type": "chat",
       "input": 4,
       "output": 20,
       "cachedRead": 0.4,
@@ -1904,6 +1954,7 @@
     {
       "name": "Kimi K3.2 Flash",
       "tier": null,
+      "type": "chat",
       "input": 0.3,
       "output": 1.2,
       "cachedRead": 0.006,

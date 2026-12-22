@@ -46,11 +46,19 @@ Head-SEO änderst. Die verbindlichen Kurzregeln stehen in `AGENTS.md`.
   Text auf Badge-/Primärflächen bleibt lesbar: `text-base-content` außer auf der
   dunkelgrünen Stufe (`text-green-50`). `src/fees.ts` enthält die
   Gebührenberechnung (für OpenCode Go derzeit 0).
-- Seitenstruktur: Kurzerklärung → Preistabelle (Sortierung je Spalte,
-  horizontales Scrollen per Drag-to-Scroll `setupDragScroll` auf dem
-  `overflow-x-auto`-Container, Fähigkeiten-Badges-Spalte,
-  Fähigkeiten-Filter-Toggles) → Free-Models-Tabelle (neuestes oben, eigene
-  unabhängige Fähigkeiten-Filter-Toggles) → Datenschutz-Tabelle (`PrivacyTable`:
+- Seitenstruktur: Kurzerklärung → Preise-Sektion mit **einer** Steuerleiste
+  (Sortierung je Spalte, Preisbasis, Fähigkeiten-Filter, Training-Filter) und
+  **drei** Tabellen in DOM-Reihenfolge: Haupt-Tabelle → Decision-Modelle
+  (`type: "decision"`, h3 `#decision-models`) → Embedding-Modelle
+  (`type: "embedding"`, h3 `#embedding-models`). Die Untertabellen erscheinen nur,
+  wenn die Gruppe (nach Filtern) nicht leer ist; Sortierung und Filter gelten für
+  alle drei, jede Tabelle hat Drag-to-Scroll `setupDragScroll` auf dem
+  `overflow-x-auto`-Container. Jede Modellzeile trägt einen Permalink-Anker
+  `#model-<slug>` (`modelAnchorId` in `src/util.ts`: Slug aus Name + Tier, **nie**
+  `m.id` — die fehlt bei Decision-/Embedding-Modellen) plus `#`-AnchorLink
+  (`AnchorLink`, kopiert die volle URL inkl. Query-Params) → Free-Models-Tabelle
+  (neuestes oben, eigene unabhängige Fähigkeiten-Filter-Toggles) →
+  Datenschutz-Tabelle (`PrivacyTable`:
   Sortierung Modell/Stufe, Default `tier:asc` = schlechteste Stufe oben; Badges
   `badge-error` Modelltraining / `badge-warning` Aufbewahrung > 0 Tage und „Kein
   ZDR“ (Daten aufbewahrt, Dauer unbekannt) / `badge-success` ZDR /

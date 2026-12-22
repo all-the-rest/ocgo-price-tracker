@@ -4,6 +4,8 @@ interface HeadingProps {
   /** Target element id (a `<section>` or any element) this heading links to. */
   anchor: string;
   class?: string;
+  /** Überschriftsebene: 2 (Default) für Seitensabschnitte, 3 für Unterabschnitte. */
+  level?: 2 | 3;
   children: JSX.Element;
 }
 
@@ -21,7 +23,7 @@ export function directHref(id: string): string {
 // überschriften auch für dynamische Ziele wie einzelne Changelog-Einträge.
 // Dauerhaft sichtbar (Mobile hat kein Hover!), erbt die Schriftgröße der
 // umgebenden Überschrift, p-1 hält die Hit-Area mobil tippbar.
-export function AnchorLink(props: { id: string; label: string }) {
+export function AnchorLink(props: { id: string; label: string; title?: string }) {
   const onClick = (e: MouseEvent) => {
     e.preventDefault();
     const url = directHref(props.id);
@@ -36,7 +38,7 @@ export function AnchorLink(props: { id: string; label: string }) {
       href={directHref(props.id)}
       onClick={onClick}
       aria-label={props.label}
-      title="Direktlink kopieren"
+      title={props.title ?? "Direktlink kopieren"}
       class="select-none p-1 text-base-content/40 transition-colors hover:text-primary focus:text-primary"
     >
       #
@@ -50,10 +52,19 @@ export function AnchorLink(props: { id: string; label: string }) {
 // INLINE nach dem Überschriftentext und ERBT dessen Schriftgröße/-gewicht —
 // lange Titel brechen natürlich um.
 export default function Heading(props: HeadingProps) {
-  return (
-    <h2 class={props.class ?? "text-lg font-bold tracking-tight"}>
+  const cls = () => props.class ?? "text-lg font-bold tracking-tight";
+  const anchor = () => (
+    <AnchorLink id={props.anchor} label="Direktlink zu diesem Abschnitt (inkl. aller Filter)" />
+  );
+  return props.level === 3 ? (
+    <h3 class={cls()}>
       {props.children}
-      <AnchorLink id={props.anchor} label="Direktlink zu diesem Abschnitt (inkl. aller Filter)" />
+      {anchor()}
+    </h3>
+  ) : (
+    <h2 class={cls()}>
+      {props.children}
+      {anchor()}
     </h2>
   );
 }

@@ -29,6 +29,8 @@ describe("HEADING_IDS (src/headings.ts)", () => {
     const keys = values.map((v) => v.key).sort();
     for (const k of [
       "changelog",
+      "decisionModels",
+      "embeddingModels",
       "freeModels",
       "imprint",
       "privacy",

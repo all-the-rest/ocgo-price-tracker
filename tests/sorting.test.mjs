@@ -60,13 +60,26 @@ const displayedValue = (m, field, basis, plan) =>
   : field === "requests" ? ssr.requestsPerMonth(m, plan)
   : ssr.fieldPrice(m, field, basis, plan);
 
+// Die Preise-Sektion rendert drei Tabellen in DOM-Reihenfolge: Haupt-,
+// Decision- und Embedding-Tabelle. Gruppierung wie in PriceTable über `type`
+// (fehlend/unbekannt = Haupttabelle).
+const GROUP_ORDER = ["main", "decision", "embedding"];
+const groupOf = (m) =>
+  m.type === "decision" ? "decision" : m.type === "embedding" ? "embedding" : "main";
+const inGroupOrder = (list, compare) => {
+  const groups = { main: [], decision: [], embedding: [] };
+  for (const m of list) groups[groupOf(m)].push(m);
+  for (const g of GROUP_ORDER) groups[g].sort(compare);
+  return [...groups.main, ...groups.decision, ...groups.embedding];
+};
+
 const extractRowNames = (html) => {
   const $ = cheerio.load(html);
   const names = [];
   $("tbody tr").each((_, tr) => {
     names.push(
       $(tr)
-        .find("th span.block")
+        .find("th .model-name")
         .first()
         .text()
         .trim()
@@ -76,16 +89,14 @@ const extractRowNames = (html) => {
 };
 
 const expectedOrder = (field, basis, dir, plan) =>
-  [...models]
-    .sort((a, b) => {
-      const va = displayedValue(a, field, basis, plan);
-      const vb = displayedValue(b, field, basis, plan);
-      if (va === null && vb === null) return 0;
-      if (va === null) return 1;
-      if (vb === null) return -1;
-      return (va - vb) * dir;
-    })
-    .map((m) => m.name);
+  inGroupOrder(models, (a, b) => {
+    const va = displayedValue(a, field, basis, plan);
+    const vb = displayedValue(b, field, basis, plan);
+    if (va === null && vb === null) return 0;
+    if (va === null) return 1;
+    if (vb === null) return -1;
+    return (va - vb) * dir;
+  }).map((m) => m.name);
 
 test("Changelog: Run-id rendert die Uhrzeit (MEZ/MESZ), Anker = entry.id, mehrere Einträge/Tag", () => {
   const html = ssr.renderChangelog(
@@ -353,7 +364,7 @@ test("Gratis-Zeilen (unbegrenzte Nutzung): volles Guthaben zeigt $0, paid zeigt 
   const inputCell = ($, name) => {
     let found = null;
     $("tbody tr").each((_, tr) => {
-      if ($(tr).find("th span.block").first().text().trim().startsWith(name)) {
+      if ($(tr).find("th .model-name").first().text().trim() === name) {
         found = $(tr).find("td").eq(1).text().trim();
       }
     });
@@ -467,10 +478,10 @@ test("Training-Filter (showTraining=false) blendet nur Modelle mit training=true
     assert.ok(!names.includes(n), `${n} ist ausgeblendet`);
   }
   assert.equal(names.length, models.length - trainingNames.length, "genau training-Modelle weniger");
-  const expected = [...models]
-    .filter((m) => !(m.privacy && m.privacy.training === true))
-    .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
-    .map((m) => m.name);
+  const expected = inGroupOrder(
+    models.filter((m) => !(m.privacy && m.privacy.training === true)),
+    (a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())
+  ).map((m) => m.name);
   assert.deepEqual(names, expected, "Reihenfolge der übrigen Modelle bleibt korrekt");
   // Nicht-Vakuität ohne Pin auf generierte Daten: synthetische Klone mit
   // gesetztem Training-Flag müssen gefiltert werden, der Rest bleibt.

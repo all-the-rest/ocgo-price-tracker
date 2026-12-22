@@ -68,6 +68,11 @@ export interface Model {
   tier: string | null;
   /** Modell-ID für OpenCode (`opencode/<id>`); null/fehlend = nicht im opencode-Provider gelistet */
   id?: string | null;
+  /**
+   * Modell-Typ aus der Go-API ("chat" | "decision" | "embedding"); ältere
+   * Snapshots ohne Feld behandelt die UI wie "chat".
+   */
+  type?: string | null;
   input: number | null;
   output: number | null;
   cachedRead: number | null;

@@ -425,11 +425,10 @@ test.describe("share card sizes", { tag: ["@screenshot"] }, () => {
       await page.goto("/?basis=list&lang=en");
       await page.waitForLoadState("networkidle");
       await expect(page.getByRole("main")).toBeVisible();
-      // Name cell is th > span.block:first-child (bare name; provider/tier
-      // live in their own sibling spans, so a bare span.block selector would
-      // interleave them).
+      // Name cell is th .model-name (bare name; the id copy icon, the
+      // permalink anchor and provider/tier live in sibling elements).
       const tableNames = await page
-        .locator("#prices tbody tr th > span.block:first-child")
+        .locator("#prices tbody tr th .model-name")
         .evaluateAll((els) => els.map((e) => (e.textContent ?? "").trim()));
       expect(cardNames, `card = list table requests-desc prefix (page basis=${pageBasis})`).toEqual(
         tableNames.slice(0, cardNames.length),
@@ -450,7 +449,7 @@ test.describe("share card sizes", { tag: ["@screenshot"] }, () => {
     expect(cardNames.length, "cap-filtered card still Top 5").toBe(5);
     await closeShareDialog(page);
     const tableNames = await page
-      .locator("#prices tbody tr th > span.block:first-child")
+      .locator("#prices tbody tr th .model-name")
       .evaluateAll((els) => els.map((e) => (e.textContent ?? "").trim()));
     expect(tableNames.length, "table filtered by the same cap").toBeGreaterThan(5);
     expect(cardNames, "card = filtered table prefix (cap default round-trip)").toEqual(

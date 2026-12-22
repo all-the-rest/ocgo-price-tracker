@@ -19,6 +19,10 @@
 export const HEADING_IDS = {
   /** Preistabelle (EN „Prices“). Auch im JSON-LD (`prerender.mjs`) verlinkt. */
   prices: "prices",
+  /** Decision-Modelle (EN „Decision models“) — Untertabelle innerhalb der Preise. */
+  decisionModels: "decision-models",
+  /** Embedding-Modelle (EN „Embedding models“) — Untertabelle innerhalb der Preise. */
+  embeddingModels: "embedding-models",
   /** Kostenlose Zen-Modelle (EN „Free models“). */
   freeModels: "free-models",
   /** Datenschutz-Tabelle (EN „Privacy“). */

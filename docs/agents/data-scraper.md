@@ -31,6 +31,7 @@ Kurzregeln stehen in `AGENTS.md`.
     {
       "name": "Example Model",
       "tier": null,
+      "type": "chat",
       "input": 2.0,
       "output": 6.0,
       "cachedRead": 0.3,
@@ -143,6 +144,11 @@ Kurzregeln stehen in `AGENTS.md`.
   ist für Free-Modelle **nicht** maßgeblich. `training: true` ist der Fallback
   für Modelle ganz ohne Datenschutz-Aussage; manuelle
   `FREE_MODEL_PRIVACY_OVERRIDES` haben Vorrang.
+- `type` = Modell-Typ aus der Go-API (`"chat"` | `"decision"` | `"embedding"`);
+  das Schema ist bewusst optional, ältere Snapshots ohne Feld werden wie
+  `"chat"` behandelt. Die UI rendert `decision`/`embedding` in eigenen
+  Untertabellen der Preise-Sektion. Kein Changelog-Event — reine
+  Klassifizierung wie `id`/`contextWindow`/`provider`.
 - Quellen: `modelsSourceUrl` = `https://opencode.ai/inference/go/v1/models`
   (Modelle, Preise, Nutzung, Peak); `capabilitiesSourceUrl` =
   `https://models.dev` (Fähigkeiten).
@@ -368,7 +374,7 @@ Kurzregeln stehen in `AGENTS.md`.
   `validUntil`-Änderung, `plansChanged` — geänderte `plans`-Liste
   (Preise/Guthaben/Reihenfolge), `peakRulesChanged` — geänderte `peakRules`,
   oder stille Anreicherungs-Updates
-  `modelIdsPopulated`/`contextWindowPopulated`/`providerPopulated`/`fullIdsPopulated`;
+  `modelIdsPopulated`/`modelTypesPopulated`/`contextWindowPopulated`/`providerPopulated`/`fullIdsPopulated`;
   alle ohne Changelog-Events); sonst bleibt der Stand vom letzten Änderungstag
   erhalten (kein Commit, aber Deploy läuft weiter).
 - **Build-Stempel:** `fetchedAt` (der „Stand“ im Footer) wird beim `vite build`

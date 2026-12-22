@@ -2603,6 +2603,30 @@ test("buildModelsFromApi: Basismodell — Preise, kürzester Cached-Write-TTL, U
   assert.equal(trainingByNorm.get("plainmodel"), false);
 });
 
+test("buildModelsFromApi: type wird auf alle Tier-Varianten propagiert (decision/embedding)", () => {
+  const api = JSON.parse(JSON.stringify(usableApiFixture));
+  api.data.find((e) => e.name === "Context Model").type = "decision";
+  api.data.find((e) => e.name === "Plain Model").type = "embedding";
+  const { models } = buildFixture(api);
+  const tiers = models.filter((m) => m.name === "Context Model");
+  assert.equal(tiers.length, 2);
+  for (const tier of tiers) assert.equal(tier.type, "decision", `${tier.tier}: type decision`);
+  assert.equal(models.find((m) => m.name === "Plain Model").type, "embedding");
+});
+
+test("buildModelsFromApi: fehlender/leerer type → chat (Default)", () => {
+  const api = JSON.parse(JSON.stringify(usableApiFixture));
+  const plain = api.data.find((e) => e.name === "Plain Model");
+  delete plain.type;
+  const context = api.data.find((e) => e.name === "Context Model");
+  context.type = "";
+  const { models } = buildFixture(api);
+  assert.equal(models.find((m) => m.name === "Plain Model").type, "chat");
+  for (const tier of models.filter((m) => m.name === "Context Model")) {
+    assert.equal(tier.type, "chat", `${tier.tier}: leerer type → chat`);
+  }
+});
+
 test("buildModelsFromApi: Kontext-Override → zwei Stufen mit korrekten Preisen", () => {
   const { models } = buildFixture();
   const tiers = models.filter((m) => m.name === "Context Model");

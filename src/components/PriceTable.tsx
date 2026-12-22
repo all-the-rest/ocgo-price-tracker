@@ -1,9 +1,9 @@
-import { createMemo, For, onCleanup, onMount, Show } from "solid-js";
+import { createMemo, For, onCleanup, Show } from "solid-js";
 import type { Translation } from "../i18n";
 import { HEADING_IDS } from "../headings";
-import Heading from "./Heading";
+import Heading, { AnchorLink } from "./Heading";
 import type { Basis, HolidayCalendars, Model, PeakRules, Plan } from "../types";
-import { fmt, fmtContextWindow, fmtPricing } from "../util";
+import { fmt, fmtContextWindow, fmtPricing, modelAnchorId } from "../util";
 import { fieldPrice, formatTokens, formatReqPerMonth, requestCost, requestsPerMonth, usageOf, usageBadgeClass } from "../weighted";
 import { actualPaid } from "../fees";
 import { CapabilityBadges, CapabilityFilter, capsOf, type CapId } from "../capabilities";
@@ -46,12 +46,16 @@ const factorPhrase = (mult: number, lang: "de" | "en", kind: "price" | "value"):
 };
 
 export default function PriceTable(props: PriceTableProps) {
-  let scroller: HTMLDivElement | undefined;
   const now = usePeakClock();
-  onMount(() => {
-    if (!scroller) return;
-    const dispose = setupDragScroll(scroller);
-    onCleanup(dispose);
+
+  // Drag-to-Scroll für JEDEN Tabellen-Scroller (Haupt-, Decision-,
+  // Embedding-Tabelle); die Disposer räumt der Komponenten-Unmount auf.
+  const scrollerDisposers: Array<() => void> = [];
+  const registerScroller = (el: HTMLDivElement) => {
+    scrollerDisposers.push(setupDragScroll(el));
+  };
+  onCleanup(() => {
+    for (const dispose of scrollerDisposers) dispose();
   });
 
   const sortValue = (m: Model, f: SortField): number | string | null => {
@@ -65,8 +69,20 @@ export default function PriceTable(props: PriceTableProps) {
     return m[f];
   };
 
-  const sorted = createMemo(() => {
-    const { field, dir } = props.sort;
+  const compareModels = (a: Model, b: Model, field: SortField, dir: number) => {
+    const va = sortValue(a, field);
+    const vb = sortValue(b, field);
+    if (va === null && vb === null) return 0;
+    if (va === null) return 1;
+    if (vb === null) return -1;
+    if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+    return String(va).localeCompare(String(vb), undefined, { numeric: true, sensitivity: "base" }) * dir;
+  };
+
+  // Filter zuerst (Training + Fähigkeiten, unverändert), dann in die drei
+  // Tabellen-Gruppen splitten und JEDE Gruppe mit demselben Sortierzustand
+  // sortieren. Unbekannte/fehlende Typen bleiben in der Haupttabelle.
+  const filtered = createMemo(() => {
     let models = props.models;
     if (!props.showTraining) {
       models = models.filter((m) => !(m.privacy && m.privacy.training === true));
@@ -77,15 +93,25 @@ export default function PriceTable(props: PriceTableProps) {
         return props.caps.some((cap) => s.has(cap));
       });
     }
-    return [...models].sort((a, b) => {
-      const va = sortValue(a, field);
-      const vb = sortValue(b, field);
-      if (va === null && vb === null) return 0;
-      if (va === null) return 1;
-      if (vb === null) return -1;
-      if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
-      return String(va).localeCompare(String(vb), undefined, { numeric: true, sensitivity: "base" }) * dir;
-    });
+    return models;
+  });
+
+  const grouped = createMemo(() => {
+    const { field, dir } = props.sort;
+    const groups: { main: Model[]; decision: Model[]; embedding: Model[] } = {
+      main: [],
+      decision: [],
+      embedding: [],
+    };
+    for (const m of filtered()) {
+      if (m.type === "decision") groups.decision.push(m);
+      else if (m.type === "embedding") groups.embedding.push(m);
+      else groups.main.push(m);
+    }
+    for (const rows of [groups.main, groups.decision, groups.embedding]) {
+      rows.sort((a, b) => compareModels(a, b, field, dir));
+    }
+    return groups;
   });
 
   const thSort = (field: SortField, label: string, right?: boolean, tooltip?: string) => {
@@ -167,6 +193,154 @@ export default function PriceTable(props: PriceTableProps) {
     );
   };
 
+  // Eine Tabellen-Implementierung für Haupt-, Decision- und Embedding-Tabelle,
+  // damit Spalten/Markup nicht auseinanderdriften. Der Scroller jeder Tabelle
+  // bekommt Drag-to-Scroll.
+  const priceTable = (rows: () => Model[]) => (
+    <div ref={registerScroller} class="mt-4 max-w-full overflow-x-auto">
+      <table class="table table-zebra table-sm table-pin-rows">
+        <thead>
+          <tr>
+            {thSort("name", props.t.colModel)}
+            <th>{props.t.capsLabel}</th>
+            {thSort("input", props.t.colInput, true)}
+            {thSort("output", props.t.colOutput, true)}
+            {thSort("cachedRead", props.t.colCachedRead, true)}
+            {thSort("cachedWrite", props.t.colCachedWrite, true)}
+            {thSort("usage", props.t.colUsage, true)}
+            {thSort("cost", props.t.colWeighted, true, props.t.tooltipWeighted)}
+            {thSort("requests", props.t.colRequests, true, props.t.requestsTooltip)}
+          </tr>
+          <tr>
+            <th></th>
+            <th></th>
+            <th class="text-right font-normal text-base-content/70">{props.t.per1m}</th>
+            <th class="text-right font-normal text-base-content/70">{props.t.per1m}</th>
+            <th class="text-right font-normal text-base-content/70">{props.t.per1m}</th>
+            <th class="text-right font-normal text-base-content/70">{props.t.per1m}</th>
+            <th></th>
+            <th class="text-right font-normal text-base-content/70">{props.t.perReq}</th>
+            <th class="text-right font-normal text-base-content/70">{props.t.perMonth}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <For each={rows()}>
+            {(m) => (
+              <tr
+                id={modelAnchorId(m)}
+                class="scroll-mt-24"
+                classList={{
+                  "opacity-50":
+                    isPeakTier(m.tier) &&
+                    peakRuleFor(props.peakRules, m.name) !== undefined &&
+                    !isTierActive(
+                      m.tier,
+                      now(),
+                      peakRuleFor(props.peakRules, m.name),
+                      calendarFor(props.holidayCalendars, peakRuleFor(props.peakRules, m.name)),
+                    ),
+                }}
+              >
+                <th class="font-medium">
+                  {/* Flex statt block: der Name darf umbrechen, Copy-Icon und
+                      Permalink bleiben aber in der ersten Zeile verankert. */}
+                  <span class="flex items-baseline gap-1">
+                    <span class="model-name">{m.name}</span>
+                    <Show when={m.id}>
+                      {(id) => <ModelId id={id()} t={props.t} />}
+                    </Show>
+                    <AnchorLink id={modelAnchorId(m)} label={props.t.modelPermalink} title={props.t.modelPermalink} />
+                  </span>
+                  <Show when={m.provider || m.contextWindow != null}>
+                    <span class="block text-xs font-normal text-base-content/70">
+                      {[
+                        m.provider,
+                        m.contextWindow != null
+                          ? `${fmtContextWindow(m.contextWindow)} ${props.t.contextTokens}`
+                          : null,
+                      ]
+                        .filter((s): s is string => Boolean(s))
+                        .join(" · ")}
+                    </span>
+                  </Show>
+                  <Show when={m.tier}>
+                    {(tier) => (
+                      <Show
+                        when={isPeakTier(tier()) && peakRuleFor(props.peakRules, m.name) !== undefined}
+                        fallback={<span class="block text-xs font-normal text-base-content/70">{tier()}</span>}
+                      >
+                        <span class="flex items-center text-xs font-normal text-base-content/70">
+                          <PeakIndicator
+                            tier={tier()}
+                            rule={peakRuleFor(props.peakRules, m.name)!}
+                            calendar={calendarFor(props.holidayCalendars, peakRuleFor(props.peakRules, m.name))}
+                            now={now()}
+                            t={props.t}
+                            lang={props.lang}
+                          />
+                        </span>
+                      </Show>
+                    )}
+                  </Show>
+                </th>
+                <td>
+                  <CapabilityBadges m={m} t={props.t} />
+                </td>
+                <td>{priceCell(fieldPrice(m, "input", props.basis, props.plan))}</td>
+                <td>{priceCell(fieldPrice(m, "output", props.basis, props.plan))}</td>
+                <td>{priceCell(fieldPrice(m, "cachedRead", props.basis, props.plan))}</td>
+                <td>{priceCell(fieldPrice(m, "cachedWrite", props.basis, props.plan))}</td>
+                <td class="text-right whitespace-nowrap">
+                  <Show
+                    when={usageOf(m, props.plan)}
+                    fallback={
+                      <Tooltip tip={props.t.usageUnlimited} class="inline-block">
+                        <span class="badge badge-sm badge-success font-bold text-base-content">∞</span>
+                      </Tooltip>
+                    }
+                  >
+                    {(usage) => (
+                      <Tooltip
+                        tip={(props.plan.creditsMonthly === null ? props.t.usageTooltipNoCredit : props.t.usageTooltip)
+                          .replace("{pct}", String(usagePct(usage()) ?? props.t.noValue))
+                          .replace("{usage}", String(usage()))
+                          .replace("{credit}", String(props.plan.creditsMonthly ?? props.t.noValue))
+                          .replace("{mult}", formatMult(usage() / actualPaid(props.plan), props.lang))
+                          .replace("{paid}", String(actualPaid(props.plan)))}
+                        class="inline-block"
+                      >
+                        <span
+                          class={`badge badge-sm ${usageBadgeClass(usage(), props.plan)}`}
+                        >
+                          ${usage()} · {formatMult(usage() / actualPaid(props.plan), props.lang)}×
+                        </span>
+                      </Tooltip>
+                    )}
+                  </Show>
+                </td>
+                <td>
+                  <Show when={m.pattern} fallback={priceCell(requestCost(m, props.basis, props.plan))}>
+                    <Tooltip tip={patternTooltip(m)} class="block">
+                      {priceCell(requestCost(m, props.basis, props.plan))}
+                    </Tooltip>
+                  </Show>
+                </td>
+                <td class="text-right tabular-nums whitespace-nowrap">
+                  <Show
+                    when={requestsPerMonth(m, props.plan)}
+                    fallback={priceCell(null)}
+                  >
+                    {(rpm) => <span>{formatReqPerMonth(rpm(), props.lang)}</span>}
+                  </Show>
+                </td>
+              </tr>
+            )}
+          </For>
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
     <section id={HEADING_IDS.prices} class="mt-10">
       <div class="flex items-center justify-between gap-3">
@@ -225,148 +399,25 @@ export default function PriceTable(props: PriceTableProps) {
         }
       />
 
-      <div ref={scroller} class="mt-4 max-w-full overflow-x-auto">
-        <table class="table table-zebra table-sm table-pin-rows">
-          <thead>
-            <tr>
-              {thSort("name", props.t.colModel)}
-              <th>{props.t.capsLabel}</th>
-              {thSort("input", props.t.colInput, true)}
-              {thSort("output", props.t.colOutput, true)}
-              {thSort("cachedRead", props.t.colCachedRead, true)}
-              {thSort("cachedWrite", props.t.colCachedWrite, true)}
-              {thSort("usage", props.t.colUsage, true)}
-              {thSort("cost", props.t.colWeighted, true, props.t.tooltipWeighted)}
-              {thSort("requests", props.t.colRequests, true, props.t.requestsTooltip)}
-            </tr>
-            <tr>
-              <th></th>
-              <th></th>
-              <th class="text-right font-normal text-base-content/70">{props.t.per1m}</th>
-              <th class="text-right font-normal text-base-content/70">{props.t.per1m}</th>
-              <th class="text-right font-normal text-base-content/70">{props.t.per1m}</th>
-              <th class="text-right font-normal text-base-content/70">{props.t.per1m}</th>
-              <th></th>
-              <th class="text-right font-normal text-base-content/70">{props.t.perReq}</th>
-              <th class="text-right font-normal text-base-content/70">{props.t.perMonth}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <For each={sorted()}>
-              {(m) => (
-                <tr
-                  classList={{
-                    "opacity-50":
-                      isPeakTier(m.tier) &&
-                      peakRuleFor(props.peakRules, m.name) !== undefined &&
-                      !isTierActive(
-                        m.tier,
-                        now(),
-                        peakRuleFor(props.peakRules, m.name),
-                        calendarFor(props.holidayCalendars, peakRuleFor(props.peakRules, m.name)),
-                      ),
-                  }}
-                >
-                  <th class="font-medium">
-                    <span class="block">
-                      {m.name}
-                      <Show when={m.id}>
-                        {(id) => (
-                          <>
-                            {" "}
-                            <ModelId id={id()} t={props.t} />
-                          </>
-                        )}
-                      </Show>
-                    </span>
-                    <Show when={m.provider || m.contextWindow != null}>
-                      <span class="block text-xs font-normal text-base-content/70">
-                        {[
-                          m.provider,
-                          m.contextWindow != null
-                            ? `${fmtContextWindow(m.contextWindow)} ${props.t.contextTokens}`
-                            : null,
-                        ]
-                          .filter((s): s is string => Boolean(s))
-                          .join(" · ")}
-                      </span>
-                    </Show>
-                    <Show when={m.tier}>
-                      {(tier) => (
-                        <Show
-                          when={isPeakTier(tier()) && peakRuleFor(props.peakRules, m.name) !== undefined}
-                          fallback={<span class="block text-xs font-normal text-base-content/70">{tier()}</span>}
-                        >
-                          <span class="flex items-center text-xs font-normal text-base-content/70">
-                            <PeakIndicator
-                              tier={tier()}
-                              rule={peakRuleFor(props.peakRules, m.name)!}
-                              calendar={calendarFor(props.holidayCalendars, peakRuleFor(props.peakRules, m.name))}
-                              now={now()}
-                              t={props.t}
-                              lang={props.lang}
-                            />
-                          </span>
-                        </Show>
-                      )}
-                    </Show>
-                  </th>
-                  <td>
-                    <CapabilityBadges m={m} t={props.t} />
-                  </td>
-                  <td>{priceCell(fieldPrice(m, "input", props.basis, props.plan))}</td>
-                  <td>{priceCell(fieldPrice(m, "output", props.basis, props.plan))}</td>
-                  <td>{priceCell(fieldPrice(m, "cachedRead", props.basis, props.plan))}</td>
-                  <td>{priceCell(fieldPrice(m, "cachedWrite", props.basis, props.plan))}</td>
-                  <td class="text-right whitespace-nowrap">
-                    <Show
-                      when={usageOf(m, props.plan)}
-                      fallback={
-                        <Tooltip tip={props.t.usageUnlimited} class="inline-block">
-                          <span class="badge badge-sm badge-success font-bold text-base-content">∞</span>
-                        </Tooltip>
-                      }
-                    >
-                      {(usage) => (
-                        <Tooltip
-                          tip={(props.plan.creditsMonthly === null ? props.t.usageTooltipNoCredit : props.t.usageTooltip)
-                            .replace("{pct}", String(usagePct(usage()) ?? props.t.noValue))
-                            .replace("{usage}", String(usage()))
-                            .replace("{credit}", String(props.plan.creditsMonthly ?? props.t.noValue))
-                            .replace("{mult}", formatMult(usage() / actualPaid(props.plan), props.lang))
-                            .replace("{paid}", String(actualPaid(props.plan)))}
-                          class="inline-block"
-                        >
-                          <span
-                            class={`badge badge-sm ${usageBadgeClass(usage(), props.plan)}`}
-                          >
-                            ${usage()} · {formatMult(usage() / actualPaid(props.plan), props.lang)}×
-                          </span>
-                        </Tooltip>
-                      )}
-                    </Show>
-                  </td>
-                  <td>
-                    <Show when={m.pattern} fallback={priceCell(requestCost(m, props.basis, props.plan))}>
-                      <Tooltip tip={patternTooltip(m)} class="block">
-                        {priceCell(requestCost(m, props.basis, props.plan))}
-                      </Tooltip>
-                    </Show>
-                  </td>
-                  <td class="text-right tabular-nums whitespace-nowrap">
-                    <Show
-                      when={requestsPerMonth(m, props.plan)}
-                      fallback={priceCell(null)}
-                    >
-                      {(rpm) => <span>{formatReqPerMonth(rpm(), props.lang)}</span>}
-                    </Show>
-                  </td>
-                </tr>
-              )}
-            </For>
-          </tbody>
-        </table>
-      </div>
+      {priceTable(() => grouped().main)}
+
+      <Show when={grouped().decision.length > 0}>
+        <section id={HEADING_IDS.decisionModels} class="mt-8">
+          <Heading level={3} anchor={HEADING_IDS.decisionModels} class="text-base font-bold">
+            {props.t.headingDecisionModels}
+          </Heading>
+          {priceTable(() => grouped().decision)}
+        </section>
+      </Show>
+
+      <Show when={grouped().embedding.length > 0}>
+        <section id={HEADING_IDS.embeddingModels} class="mt-8">
+          <Heading level={3} anchor={HEADING_IDS.embeddingModels} class="text-base font-bold">
+            {props.t.headingEmbeddingModels}
+          </Heading>
+          {priceTable(() => grouped().embedding)}
+        </section>
+      </Show>
     </section>
   );
 }

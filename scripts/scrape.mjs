@@ -1804,6 +1804,9 @@ export function buildModelsFromApi(api, plans, today) {
   for (const entry of api.data) {
     const name = canonicalModelName(entry?.name);
     if (!name) throw new ScrapeError("Go-Modell-API: Eintrag ohne Namen");
+    // API-Modelltyp: "chat" (Default), "decision", "embedding". Alle Tier-
+    // Varianten eines Eintrags erben ihn.
+    const type = typeof entry?.type === "string" && entry.type ? entry.type : "chat";
     const context = `Go-Modell "${name}"`;
     const text = entry?.cost?.text;
     if (!text?.input || !text?.output) {
@@ -1947,6 +1950,7 @@ export function buildModelsFromApi(api, plans, today) {
       const m = {
         name,
         tier: variant.tier,
+        type,
         ...prices,
         usage,
         // Die API dokumentiert keine Anfragemuster → Default für Preiszeilen.
@@ -2612,6 +2616,9 @@ const ModelSchema = z
     // Modell-ID für OpenCode (`opencode/<id>`), null wenn nicht im
     // opencode-Provider (models.dev) gelistet
     id: z.string().min(1).nullable().optional(),
+    // API-Modelltyp ("chat" | "decision" | "embedding"); optional, damit
+    // ältere Snapshots ohne das Feld weiter validieren.
+    type: z.string().min(1).nullable().optional(),
     input: z.number().nullable(),
     output: z.number().nullable(),
     cachedRead: z.number().nullable(),
@@ -3110,6 +3117,14 @@ async function main() {
         return (m.id ?? null) !== before; // null↔Wert oder Wert↔Wert (Präfix-Änderung)
       });
 
+    // Modell-Typ (`type`, API-Klassifikation chat|decision|embedding)
+    // befüllt/geändert: Daten-Dateien schreiben, aber KEINE Changelog-Events —
+    // reine Anreicherung wie id/contextWindow/provider.
+    const prevTypes = new Map((prev?.models ?? []).map((m) => [normModelKey(m), m.type ?? null]));
+    const modelTypesPopulated =
+      prev !== null &&
+      models.some((m) => (m.type ?? null) !== (prevTypes.get(normModelKey(m)) ?? null));
+
     // Kontextfenster (contextWindow) befüllt/geändert: Daten-Dateien schreiben,
     // aber KEINE Changelog-Events — reine Anreicherung. Erstbefüllung (vorheriger
     // Lauf hatte null/fehlend, jetzt ein Wert) zählt als Änderung.
@@ -3164,7 +3179,7 @@ async function main() {
     mkdirSync(join(ROOT, "src", "data"), { recursive: true });
     writeFileSync(join(ROOT, "src", "data", "changelog.json"), changelogJson);
 
-    if (changes.length > 0 || privacyPopulated || privacySilentUpdate || plansChanged || peakRulesChanged || modelIdsPopulated || contextWindowPopulated || providerPopulated || fullIdsPopulated) {
+    if (changes.length > 0 || privacyPopulated || privacySilentUpdate || plansChanged || peakRulesChanged || modelIdsPopulated || modelTypesPopulated || contextWindowPopulated || providerPopulated || fullIdsPopulated) {
       history.snapshots.push(latest);
       writeFileSync(historyPath, JSON.stringify(history, null, 2) + "\n");
       writeFileSync(prevPath, JSON.stringify(latest, null, 2) + "\n");
@@ -3174,7 +3189,7 @@ async function main() {
     const enrichedFree = freeModels.filter((f) => f.capabilities !== null).length;
     const privacyCovered = models.filter((m) => m.privacy !== null).length;
     const planLabel = plans.map((p) => `${p.name} $${p.priceMonthly}/${p.creditsMonthly}`).join(", ");
-    console.log(`Gescrapt: ${models.length} Modelle, ${freeModels.length} kostenlose Modelle (Zen), ${changes.length} Änderungen (Snapshot ${date}); Pläne: ${planLabel}${plansChanged ? " (still aktualisiert)" : ""}${peakRulesChanged ? " (Peak-Regeln still, keine Events)" : ""}; Fähigkeiten (models.dev: ${mdSource}) für ${enriched} Modelle + ${enrichedFree} Zen-Modelle; Datenschutz für ${privacyCovered}/${models.length} Modelle${privacyPopulated ? " (privacy still befüllt, keine Events)" : ""}${privacySilentUpdate ? " (validUntil still aktualisiert, keine Events)" : ""}${modelIdsPopulated ? " (Modell-IDs still befüllt, keine Events)" : ""}${contextWindowPopulated ? " (Kontextfenster still befüllt, keine Events)" : ""}${providerPopulated ? " (Hersteller still befüllt, keine Events)" : ""}${fullIdsPopulated ? " (Full-IDs still befüllt, keine Events)" : ""}.`);
+    console.log(`Gescrapt: ${models.length} Modelle, ${freeModels.length} kostenlose Modelle (Zen), ${changes.length} Änderungen (Snapshot ${date}); Pläne: ${planLabel}${plansChanged ? " (still aktualisiert)" : ""}${peakRulesChanged ? " (Peak-Regeln still, keine Events)" : ""}; Fähigkeiten (models.dev: ${mdSource}) für ${enriched} Modelle + ${enrichedFree} Zen-Modelle; Datenschutz für ${privacyCovered}/${models.length} Modelle${privacyPopulated ? " (privacy still befüllt, keine Events)" : ""}${privacySilentUpdate ? " (validUntil still aktualisiert, keine Events)" : ""}${modelIdsPopulated ? " (Modell-IDs still befüllt, keine Events)" : ""}${modelTypesPopulated ? " (Modell-Typen still befüllt, keine Events)" : ""}${contextWindowPopulated ? " (Kontextfenster still befüllt, keine Events)" : ""}${providerPopulated ? " (Hersteller still befüllt, keine Events)" : ""}${fullIdsPopulated ? " (Full-IDs still befüllt, keine Events)" : ""}.`);
   } catch (err) {
     console.error(`[scrape] FEHLER: ${err instanceof Error ? err.message : String(err)}`);
     process.exit(1);

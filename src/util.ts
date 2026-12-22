@@ -35,6 +35,26 @@ export function fmtContextWindow(n: number | null): string {
   return String(n);
 }
 
+/**
+ * Anker-ID einer Modellzeile für Permalinks (`#model-<slug>`).
+ * Basis ist der stabile Modell-Schlüssel (Name + Tier), nicht `m.id`:
+ * die OpenCode-Modell-ID fehlt bei Decision-/Embedding-Modellen.
+ * Vergleichszeichen werden vor dem Sluggen kodiert, damit
+ * "≤ 272K tokens" und "> 272K tokens" verschiedene Anker ergeben.
+ */
+export function modelAnchorId(m: { name: string; tier?: string | null }): string {
+  const key = (m.tier ? `${m.name} ${m.tier}` : m.name)
+    .replace(/≤/g, " lte ")
+    .replace(/≥/g, " gte ")
+    .replace(/</g, " lt ")
+    .replace(/>/g, " gt ")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `model-${key}`;
+}
+
 export function fmtDate(iso: string, lang: "de" | "en"): string {
   const d = new Date(iso);
   return new Intl.DateTimeFormat(lang === "de" ? "de-DE" : "en-US", {
