@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-23T07:06:49.990Z",
+  "fetchedAt": "2026-12-23T09:04:25.367Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -30,6 +30,35 @@
   ],
   "peakRules": {
     "deepseekv4.1flash1214": {
+      "timezone": "UTC",
+      "peak": {
+        "days": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "windowsUtc": [
+          [
+            1,
+            4
+          ],
+          [
+            6,
+            10
+          ]
+        ]
+      },
+      "offPeak": {
+        "days": [
+          6,
+          7
+        ],
+        "allDay": true
+      }
+    },
+    "deepseekv4pro": {
       "timezone": "UTC",
       "peak": {
         "days": [
@@ -164,6 +193,80 @@
       "contextWindow": 1000000,
       "id": "opencode-go/deepseek-v4.1-flash",
       "provider": "DeepSeek"
+    },
+    {
+      "name": "DeepSeek V4 Pro",
+      "tier": "Off-Peak",
+      "type": "chat",
+      "input": 0.66,
+      "output": 1.98,
+      "cachedRead": 0.022,
+      "cachedWrite": null,
+      "usage": {
+        "go": 15,
+        "go-plus": 60,
+        "go-teams": 20
+      },
+      "pattern": {
+        "input": 800,
+        "cachedRead": 50000,
+        "output": 162
+      },
+      "capabilities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ],
+        "reasoning": true,
+        "toolCall": true
+      },
+      "privacy": {
+        "training": false,
+        "retentionDays": true,
+        "validUntil": "2026-12-31"
+      },
+      "contextWindow": 1000000,
+      "id": "opencode-go/deepseek-v4-pro",
+      "provider": "Deepseek Pro"
+    },
+    {
+      "name": "DeepSeek V4 Pro",
+      "tier": "Peak",
+      "type": "chat",
+      "input": 1.32,
+      "output": 3.96,
+      "cachedRead": 0.044,
+      "cachedWrite": null,
+      "usage": {
+        "go": 15,
+        "go-plus": 60,
+        "go-teams": 20
+      },
+      "pattern": {
+        "input": 800,
+        "cachedRead": 50000,
+        "output": 162
+      },
+      "capabilities": {
+        "input": [
+          "text"
+        ],
+        "output": [
+          "text"
+        ],
+        "reasoning": true,
+        "toolCall": true
+      },
+      "privacy": {
+        "training": false,
+        "retentionDays": true,
+        "validUntil": "2026-12-31"
+      },
+      "contextWindow": 1000000,
+      "id": "opencode-go/deepseek-v4-pro",
+      "provider": "Deepseek Pro"
     },
     {
       "name": "GLM-5.3",
