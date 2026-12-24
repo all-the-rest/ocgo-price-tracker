@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-23T22:38:56.953Z",
+  "fetchedAt": "2026-12-24T00:37:50.860Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1675,40 +1675,6 @@
       "provider": "MiniMax"
     },
     {
-      "name": "SubQ Savant 1.4 Free",
-      "tier": null,
-      "type": "chat",
-      "input": 0,
-      "output": 0,
-      "cachedRead": 0,
-      "cachedWrite": 0,
-      "usage": {
-        "go": null,
-        "go-plus": null,
-        "go-teams": null
-      },
-      "pattern": null,
-      "capabilities": {
-        "input": [
-          "text",
-          "image",
-          "pdf"
-        ],
-        "output": [
-          "text"
-        ],
-        "reasoning": true,
-        "toolCall": true
-      },
-      "privacy": {
-        "training": false,
-        "validUntil": null
-      },
-      "contextWindow": 4194304,
-      "id": "opencode-go/subq-savant-1.4-free",
-      "provider": "Subq Savant"
-    },
-    {
       "name": "Muse Ember 1.1",
       "tier": null,
       "type": "chat",
@@ -1988,6 +1954,84 @@
       "contextWindow": 1048576,
       "id": "opencode-go/kimi-k3.2-flash",
       "provider": "Moonshot AI"
+    },
+    {
+      "name": "SubQ Savant 1.4",
+      "tier": null,
+      "type": "chat",
+      "input": 0.1,
+      "output": 0.5,
+      "cachedRead": 0.01,
+      "cachedWrite": null,
+      "usage": {
+        "go": 30,
+        "go-plus": 120,
+        "go-teams": 35
+      },
+      "pattern": {
+        "input": 800,
+        "cachedRead": 50000,
+        "output": 162
+      },
+      "capabilities": {
+        "input": [
+          "text",
+          "image",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ],
+        "reasoning": true,
+        "toolCall": true
+      },
+      "privacy": {
+        "training": false,
+        "retentionDays": 30,
+        "validUntil": null
+      },
+      "contextWindow": 4194304,
+      "id": "opencode-go/subq-savant-1.4",
+      "provider": "Subquadratic"
+    },
+    {
+      "name": "SubQ Savant 1.5",
+      "tier": null,
+      "type": "chat",
+      "input": 0.1,
+      "output": 0.5,
+      "cachedRead": 0.01,
+      "cachedWrite": null,
+      "usage": {
+        "go": 30,
+        "go-plus": 120,
+        "go-teams": 35
+      },
+      "pattern": {
+        "input": 800,
+        "cachedRead": 50000,
+        "output": 162
+      },
+      "capabilities": {
+        "input": [
+          "text",
+          "image",
+          "pdf"
+        ],
+        "output": [
+          "text"
+        ],
+        "reasoning": true,
+        "toolCall": true
+      },
+      "privacy": {
+        "training": false,
+        "retentionDays": 30,
+        "validUntil": null
+      },
+      "contextWindow": 4194304,
+      "id": "opencode-go/subq-savant-1.5",
+      "provider": "Subquadratic"
     }
   ],
   "freeModels": [
