@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-24T05:08:57.311Z",
+  "fetchedAt": "2026-12-24T09:01:08.179Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1555,6 +1555,7 @@
       },
       "privacy": {
         "training": false,
+        "retentionDays": true,
         "validUntil": null
       },
       "contextWindow": 1048576,
