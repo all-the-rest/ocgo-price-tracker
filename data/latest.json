@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-24T00:37:50.860Z",
+  "fetchedAt": "2026-12-24T05:08:57.311Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1525,7 +1525,7 @@
       "provider": "Google"
     },
     {
-      "name": "Hy4 flash",
+      "name": "Hy4.1 flash",
       "tier": null,
       "type": "chat",
       "input": 0.07,
@@ -1555,12 +1555,11 @@
       },
       "privacy": {
         "training": false,
-        "retentionDays": true,
         "validUntil": null
       },
       "contextWindow": 1048576,
       "id": "opencode-go/hy4-flash",
-      "provider": "Tencent"
+      "provider": "Hy Flash"
     },
     {
       "name": "Beam Contributor",
@@ -2120,7 +2119,7 @@
       "contextWindow": 1048576,
       "provider": "Hy Flash Free",
       "fullId": "opencode/hy4-flash-free",
-      "name": "Hy4 flash Free",
+      "name": "Hy4.1 flash Free",
       "privacy": {
         "training": false,
         "retentionDays": true,
