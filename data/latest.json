@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-24T09:01:08.179Z",
+  "fetchedAt": "2026-12-24T17:05:03.462Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1560,7 +1560,7 @@
       },
       "contextWindow": 1048576,
       "id": "opencode-go/hy4-flash",
-      "provider": "Hy Flash"
+      "provider": "Tencent"
     },
     {
       "name": "Beam Contributor",
@@ -2238,8 +2238,7 @@
       "availableFrom": "2026-10-15",
       "capabilities": {
         "input": [
-          "text",
-          "image"
+          "text"
         ],
         "output": [
           "text"
