@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-24T17:05:03.462Z",
+  "fetchedAt": "2026-12-25T05:02:37.959Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1992,7 +1992,7 @@
       },
       "contextWindow": 4194304,
       "id": "opencode-go/subq-savant-1.4",
-      "provider": "Subquadratic"
+      "provider": "Subq Savant"
     },
     {
       "name": "SubQ Savant 1.5",
@@ -2031,7 +2031,7 @@
       },
       "contextWindow": 4194304,
       "id": "opencode-go/subq-savant-1.5",
-      "provider": "Subquadratic"
+      "provider": "Subq Savant"
     }
   ],
   "freeModels": [
