@@ -369,7 +369,7 @@ export default function PriceTable(props: PriceTableProps) {
 
       <div class="mt-4 flex flex-wrap items-center gap-3">
         <span>{props.t.basisLabel}</span>
-        <div class="join">
+        <div class="join join-vertical sm:join-horizontal">
           <button
             class="join-item btn btn-sm text-xs sm:text-sm whitespace-nowrap"
             classList={{ "btn-active": props.basis === "list", "btn-primary": props.basis === "list" }}
