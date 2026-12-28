@@ -40,6 +40,7 @@ pnpm build            # Typecheck + Prerender (scripts/prerender.mjs) → dist/ 
 pnpm smoke            # Smoke-Test auf dist/: Artefakte + Assets + Preview-HTTP (/ , /de/ , /allowances/ , /de/allowances/ , /data/latest.json) — ohne Browser
 pnpm test:screenshots # Playwright-Screenshots (playwright.screenshots.config.ts, Port 5177, gateet nie CI)
 pnpm test:contrast    # Playwright-Kontrast-Matrix (playwright.contrast.config.ts)
+pnpm test:console     # Playwright-Konsolen-Fehler (playwright.console.config.ts, Port 5179, in CI nach smoke)
 pnpm preview          # dist/ lokal serven
 pnpm typecheck        # nur tsc --noEmit
 ```
@@ -60,7 +61,6 @@ pnpm typecheck        # nur tsc --noEmit
 - **Keine vorberechneten Effektivpreise** im Datensatz (kein `multiplier`/`effective*`/`monthlyCredit`); Rechnung einmal in der UI (`src/weighted.ts`). Fehlt `monthly_usage` oder ist es null, wird `usage` für alle Pläne null; eine vorhandene Map mit ausschließlich null-Werten bedeutet ebenfalls unbegrenzt. Das sagt nichts über Tokenpreise aus: nur fehlende Preisfelder einer unbegrenzten Zeile werden mit 0 ergänzt, vorhandene Preise bleiben erhalten.
 - `pattern` ist unabhängig von `usage` erforderlich, wenn `isPricedRow` einen positiven `input`-, `output`- oder `cachedRead`-Preis findet; andernfalls bleibt es null. Die API liefert keine Muster → `DEFAULT_PATTERN = 800/50.000/162` für bepreiste Zeilen (Legacy-Parser nur Fixtures). `cachedWrite: null` = Input-Preis in der 5/95-Heuristik, Tabelle zeigt `-`.
 - `capabilities` nur Fähigkeiten aus models.dev (Preise ignoriert); `privacy` Semantik (`retentionDays`: `true`=ZDR, `false`=kein ZDR unbekannt, Zahl=Tage, fehlend=„–“; `training: true` = Fallback, Overrides zuerst; Free-Modelle aus der Models-Fußnote, **nicht** der Go-Tabelle) — Details: Referenz.
-
 - `peakRules` (Normalform-Key): `{timezone, effectiveFrom?, peak{days,windowsUtc}, offPeak{days,allDay}, holidays?}`; ISO-Tage 1=Mo…7=So, `offPeak.days` = Komplement, `timezone` = IANA-Bewertungszone (DeepSeek live `UTC` aus `utc_days`), `effectiveFrom` nur wenn Quelle nennt. **Strikt quellenbindend:** `holidays`/`holidayCalendars` optional in Typ/zod, live **nicht befüllt** (Quelle nennt keine Feiertage), keine Overrides. zod: Tage nicht leer/duplikatfrei/disjunkt={1..7}, IANA gültig, Kalender-Referenz muss existieren, `dates` strikt aufsteigend ≤ `coveredThrough` (Verstoß → rot).
 - **Peak-Auswertung einmal** in `src/config/peakPricing.ts` (`isPeakAt`/`nextTransition`): Feiertag (Zone) → Off-Peak, sonst Tag∈`peak.days` + Stunde∈Fenster → Peak, vor `effectiveFrom` kein Peak; kein 调休/`isWorkday`.
 - **`freeModels` plan-unabhängig:** kein `usage`/`plan` (`FreeModelSchema.strict()`), UI filtert Free-/Privacy-Tabellen nie nach Plan, Events plan-unabhängig; `usage`-Map nur für `models[]`. Details zu Gratis-/unbegrenzten Katalogzeilen: Referenz; Modellnamen sind dynamisch und nicht festgeschrieben. `history.json={snapshots:[…]}`, append nur bei Änderungen.
