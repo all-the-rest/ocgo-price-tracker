@@ -362,13 +362,21 @@ export function buildHistoryDataset(history: HistoryFile, latest?: PriceData | n
   for (const snapshot of snapshots) {
     // Pro Snapshot nur eine Roh-Zeile je Identität (kanonische Schreibweise bevorzugt).
     const rowsByKey = new Map<string, HistoryModelRow>();
+    const variantsByKey = new Map<string, Set<string>>();
     for (const row of snapshot.models ?? []) {
       if (!row || typeof row.name !== "string") continue;
       const identity = historyIdentity(row.name, row.tier);
+      const variants = variantsByKey.get(identity.key) ?? new Set<string>();
+      variants.add(historyVariantLabel(row.name, row.tier));
+      variantsByKey.set(identity.key, variants);
       const prev = rowsByKey.get(identity.key);
       rowsByKey.set(identity.key, prev ? preferRow(prev, row, identity) : row);
     }
-    for (const row of rowsByKey.values()) addRow(snapshot.fetchedAt, snapshot, row);
+    for (const [key, row] of rowsByKey) {
+      addRow(snapshot.fetchedAt, snapshot, row);
+      const acc = groups.get(key)!;
+      for (const variant of variantsByKey.get(key) ?? []) acc.variants.add(variant);
+    }
   }
 
   // Modelle aus latest.json, die (noch) in keinem History-Snapshot stehen,
@@ -480,3 +488,12 @@ export function lastPriceValue(points: HistoryPoint[], field: "input" | "output"
 }
 
 
+
+/** Letzte explizite Beobachtung: endlicher Wert oder eigene Anzeige (z. B. unbegrenzt), keine Lücke. */
+export function lastObservedPoint<T extends { value: number | null; display?: string }>(points: readonly T[]): T | null {
+  for (let i = points.length - 1; i >= 0; i--) {
+    const point = points[i];
+    if (point && (point.value !== null || point.display !== undefined)) return point;
+  }
+  return null;
+}
