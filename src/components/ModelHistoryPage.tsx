@@ -120,7 +120,7 @@ export default function ModelHistoryPage(props: {
       points: s.points.map((p) => {
         const has = Object.prototype.hasOwnProperty.call(p.usage, plan.id);
         const value = has ? p.usage[plan.id] : null;
-        return { at: p.at, value, display: !has ? props.t.chartNoValue : value === null ? props.t.chartUnlimited : `$${value}` };
+        return { at: p.at, value, display: has && value === null ? props.t.chartUnlimited : undefined };
       }),
     }));
   };

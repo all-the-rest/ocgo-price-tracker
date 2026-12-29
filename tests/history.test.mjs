@@ -252,3 +252,23 @@ test("the client source never imports data/history.json", () => {
     assert.doesNotMatch(source, /(?:import|require)\s*\(?\s*["'][^"']*history\.json/, file);
   }
 });
+
+
+test("coexisting aliases remain visible without counting the snapshot twice", () => {
+  const data = H.buildHistoryDataset({ snapshots: [snapshot("2026-01-01T10:00:00Z", [
+    row("Muse Ember 1.1", { input: 1 }), row("Muse Ember 1.1 1214", { input: 5 }),
+  ])] });
+  const series = Object.values(data.models)[0];
+  assert.deepEqual(series.variants, ["Muse Ember 1.1", "Muse Ember 1.1 1214"]);
+  assert.equal(series.snapshotCount, 1);
+  assert.equal(series.points[0].input, 1);
+});
+
+test("latest chart observation includes unlimited but skips gaps", () => {
+  const finite = { value: 30, display: "$30" };
+  const unlimited = { value: null, display: "∞" };
+  const gap = { value: null };
+  assert.equal(H.lastObservedPoint([finite, unlimited, gap]), unlimited);
+  assert.equal(H.lastObservedPoint([unlimited, finite, gap]), finite);
+  assert.equal(H.lastObservedPoint([gap]), null);
+});

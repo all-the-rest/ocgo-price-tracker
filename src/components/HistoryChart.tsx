@@ -1,6 +1,7 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
 import type { JSX } from "solid-js";
 import type { Translation } from "../i18n";
+import { lastObservedPoint } from "../history";
 
 /** Ein Datenpunkt einer Diagramm-Serie; `null` = keine Angabe (Lücke). */
 export interface ChartPoint {
@@ -98,12 +99,6 @@ function changePoints(points: ChartPoint[]): ChartPoint[] {
   return out;
 }
 
-function lastPoint(points: ChartPoint[]): ChartPoint | null {
-  for (let i = points.length - 1; i >= 0; i--) {
-    if (points[i].value !== null) return points[i];
-  }
-  return null;
-}
 
 /**
  * Handgeschriebenes Inline-SVG-Liniendiagramm (keine Chart-Lib, keine
@@ -210,12 +205,8 @@ export default function HistoryChart(props: HistoryChartProps) {
   const lastValues = () =>
     props.series
       .map((s) => {
-        const finite = lastPoint(s.points);
-        if (finite) return { series: s, point: finite };
-        // Rein unbegrenzte Serien haben keinen endlichen Wert, aber eine
-        // Anzeige („∞“) im letzten beobachteten Punkt.
-        const display = [...s.points].reverse().find((p) => p.display);
-        return display ? { series: s, point: display } : null;
+        const point = lastObservedPoint(s.points);
+        return point ? { series: s, point } : null;
       })
       .filter((x): x is { series: ChartSeries; point: ChartPoint } => x !== null);
 
