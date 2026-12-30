@@ -55,6 +55,24 @@ before(async () => {
   models = JSON.parse(readFileSync(join(ROOT, "data", "latest.json"), "utf8")).models;
 });
 
+for (const [lang, requests, costUnit, period, fullCost, fullRequests] of [
+  ["en", "Requests", "per request", "per month", "≈ $/request", "Requests/mo"],
+  ["de", "Anfragen", "pro Anfrage", "pro Monat", "≈ $/Anfrage", "Anfragen/Monat"],
+]) {
+  test(`price table (${lang}): compact visible labels and explicit accessible sort names`, () => {
+    const $ = cheerio.load(ssr.renderPriceTable(models, { lang, plan: PLAN, basis: "list", sortField: "requests", sortDir: -1 }));
+    assert.ok($("table thead").length > 0);
+    for (const head of $("table thead").toArray()) {
+      const rows = $(head).children("tr");
+      const buttons = rows.first().find("button").slice(-2);
+      assert.deepEqual(buttons.map((_, b) => $(b).children("span").first().text()).get(), ["≈ $", requests]);
+      assert.deepEqual(rows.last().children("th").slice(-2).map((_, th) => $(th).text()).get(), [costUnit, period]);
+      assert.equal(buttons.eq(0).attr("aria-label"), `${fullCost} (sort)`);
+      assert.equal(buttons.eq(1).attr("aria-label"), `${fullRequests} (asc)`);
+    }
+  });
+}
+
 const displayedValue = (m, field, basis, plan) =>
   field === "cost" ? ssr.requestCost(m, basis, plan)
   : field === "requests" ? ssr.requestsPerMonth(m, plan)
