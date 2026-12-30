@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-28T22:30:40.730Z",
+  "fetchedAt": "2026-12-30T15:05:13.715Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1167,9 +1167,9 @@
       "cachedRead": 0.042,
       "cachedWrite": null,
       "usage": {
-        "go": 60,
-        "go-plus": 240,
-        "go-teams": 65
+        "go": 15,
+        "go-plus": 60,
+        "go-teams": 20
       },
       "pattern": {
         "input": 800,
@@ -2052,6 +2052,29 @@
       "provider": "OpenCode Stealth",
       "fullId": "opencode/big-pickle",
       "name": "Big Pickle",
+      "privacy": {
+        "training": true,
+        "validUntil": null
+      }
+    },
+    {
+      "id": "crux-alpha-free",
+      "availableFrom": "2026-12-30",
+      "capabilities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ],
+        "reasoning": true,
+        "toolCall": true
+      },
+      "contextWindow": 1048576,
+      "provider": null,
+      "fullId": "opencode/crux-alpha-free",
+      "name": "Crux-Alpha Free",
       "privacy": {
         "training": true,
         "validUntil": null
