@@ -116,7 +116,7 @@ export default function PriceTable(props: PriceTableProps) {
     return groups;
   });
 
-  const thSort = (field: SortField, label: string, right?: boolean, tooltip?: string) => {
+  const thSort = (field: SortField, label: string, right?: boolean, tooltip?: string, visibleLabel = label) => {
     const active = props.sort.field === field;
     return (
       <th class={right ? "text-right" : ""}>
@@ -126,7 +126,7 @@ export default function PriceTable(props: PriceTableProps) {
           aria-label={`${label} (${active ? (props.sort.dir === 1 ? "desc" : "asc") : "sort"})`}
           onClick={() => props.setSort((s) => ({ field, dir: s.field === field ? (s.dir === 1 ? -1 : 1) : 1 }))}
         >
-          <span>{label}</span>
+          <span>{visibleLabel}</span>
           <Show when={tooltip}>
             {(tip) => (
               <Tooltip tip={tip()} class="inline-flex">
@@ -210,8 +210,8 @@ export default function PriceTable(props: PriceTableProps) {
             {thSort("cachedRead", props.t.colCachedRead, true)}
             {thSort("cachedWrite", props.t.colCachedWrite, true)}
             {thSort("usage", props.t.colUsage, true)}
-            {thSort("cost", props.t.colWeighted, true, props.t.tooltipWeighted)}
-            {thSort("requests", props.t.colRequests, true, props.t.requestsTooltip)}
+            {thSort("cost", props.t.colWeighted, true, props.t.tooltipWeighted, props.t.colWeightedShort)}
+            {thSort("requests", props.t.colRequests, true, props.t.requestsTooltip, props.t.colRequestsShort)}
           </tr>
           <tr>
             <th></th>
