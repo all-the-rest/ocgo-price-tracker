@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-31T01:12:09.810Z",
+  "fetchedAt": "2026-12-31T13:00:27.945Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1817,7 +1817,7 @@
     },
     {
       "name": "Jev 1.16",
-      "tier": null,
+      "tier": "50% off",
       "type": "decision",
       "input": 0.021,
       "output": 0,
