@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-30T15:05:13.715Z",
+  "fetchedAt": "2026-12-31T01:12:09.810Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -1841,80 +1841,6 @@
       "contextWindow": null,
       "id": null,
       "provider": null
-    },
-    {
-      "name": "GLM-5.3 Fast",
-      "tier": null,
-      "type": "chat",
-      "input": 2.8,
-      "output": 8.8,
-      "cachedRead": 0.52,
-      "cachedWrite": null,
-      "usage": {
-        "go": 20,
-        "go-plus": 80,
-        "go-teams": 25
-      },
-      "pattern": {
-        "input": 800,
-        "cachedRead": 50000,
-        "output": 162
-      },
-      "capabilities": {
-        "input": [
-          "text"
-        ],
-        "output": [
-          "text"
-        ],
-        "reasoning": true,
-        "toolCall": true
-      },
-      "privacy": {
-        "training": false,
-        "validUntil": null
-      },
-      "contextWindow": 1000000,
-      "id": "opencode-go/glm-5.3-fast",
-      "provider": "Z.ai"
-    },
-    {
-      "name": "Kimi K3.1 Pro Fast",
-      "tier": null,
-      "type": "chat",
-      "input": 4,
-      "output": 20,
-      "cachedRead": 0.4,
-      "cachedWrite": 4,
-      "usage": {
-        "go": 20,
-        "go-plus": 80,
-        "go-teams": 25
-      },
-      "pattern": {
-        "input": 800,
-        "cachedRead": 50000,
-        "output": 162
-      },
-      "capabilities": {
-        "input": [
-          "text",
-          "image",
-          "video"
-        ],
-        "output": [
-          "text"
-        ],
-        "reasoning": true,
-        "toolCall": true
-      },
-      "privacy": {
-        "training": false,
-        "validUntil": null
-      },
-      "contextWindow": 1048576,
-      "id": "opencode-go/kimi-k3.1-pro-fast",
-      "provider": "Kimi Pro"
     },
     {
       "name": "Kimi K3.2 Flash",
