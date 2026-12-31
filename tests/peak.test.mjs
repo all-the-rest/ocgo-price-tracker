@@ -3,6 +3,8 @@
 // den Build und damit diesen Test rot, statt erst im Browser aufzufallen.
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
+import { gen, property } from "@anomaly/tear/pbt";
+import { propTest } from "@anomaly/tear/pbt/node";
 import { readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -176,3 +178,37 @@ test("Footer: keine Feiertags-Zeile (Zeilensatz entfernt, strikt quellenbindend)
   // Der bestehende `Stand`-Hinweis bleibt.
   assert.match(peak.renderFooter({ ...base, peakRules: {} }, "de"), /Stand/);
 });
+
+// Rules generated independently of the live catalog: a single UTC window on
+// one weekday, with the remaining six days off-peak. A small exhaustive
+// hourly oracle finds the first state change without using nextTransition.
+const hourMs = 3_600_000;
+const periodInput = gen.tuple(
+  gen.int({ min: 1, max: 7 }),
+  gen.int({ min: 0, max: 23 }),
+  gen.int({ min: 1, max: 23 }),
+  gen.int({ min: 0, max: 167 }),
+  gen.int({ min: 0, max: 59 }),
+);
+
+propTest("nextTransition findet den ersten Zustandswechsel für generierte Wochenregeln",
+  { maxRuns: 100 },
+  property(periodInput, ([day, start, width, hour, minute]) => {
+    const end = Math.min(start + width, 24);
+    const rule = { timezone: "UTC", peak: { days: [day], windowsUtc: [[start, end]] },
+      offPeak: { days: [1, 2, 3, 4, 5, 6, 7].filter((d) => d !== day), allDay: true } };
+    const now = Date.UTC(2026, 0, 5) + hour * hourMs + minute * 60_000;
+    const isExpectedPeak = (ms) => {
+      const d = new Date(ms);
+      return (d.getUTCDay() || 7) === day && d.getUTCHours() >= start && d.getUTCHours() < end;
+    };
+    const current = isExpectedPeak(now);
+    assert.equal(peak.isPeakAt(rule, undefined, now), current);
+    let target = Math.floor(now / hourMs) * hourMs + hourMs;
+    while (target <= now + 168 * hourMs && isExpectedPeak(target) === current) target += hourMs;
+    assert.ok(target <= now + 168 * hourMs, "weekly rule must change within seven days");
+    assert.equal(peak.nextTransition(rule, undefined, now), target);
+    assert.equal(peak.isPeakAt(rule, undefined, target - 1), current);
+    assert.equal(peak.isPeakAt(rule, undefined, target), !current);
+  }).example([[1, 0, 1, 0, 0]]).example([[7, 23, 1, 167, 59]]),
+);

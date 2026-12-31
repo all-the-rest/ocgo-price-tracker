@@ -4,6 +4,8 @@
 // aufzufallen. Zusätzlich: Ranking- und Filter-Parität zur Haupttabelle.
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
+import { gen, property } from "@anomaly/tear/pbt";
+import { propTest } from "@anomaly/tear/pbt/node";
 import { readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -100,3 +102,43 @@ test("Fähigkeiten-Filter mit OR-Semantik wie die Tabelle", () => {
   const filtered = ssr.topModels([paidModel, withVideo], 5, PLAN, ["video"]);
   assert.deepEqual(filtered.map((r) => r.name), ["Video Test"]);
 });
+
+// Bounded synthetic prices and token counts: effective prices scale from list
+// cost, while monthly request allowances always use list price. Check a second
+// plan and missing cache-write price independent of the catalog snapshot.
+const pricingInput = gen.tuple(
+  gen.int({ min: 1, max: 1000 }),
+  gen.int({ min: 1, max: 1000 }),
+  gen.int({ min: 1, max: 1000 }),
+  gen.int({ min: 1, max: 1000 }),
+  gen.bool(),
+  gen.int({ min: 1, max: 100 }),
+  gen.int({ min: 1, max: 1000 }),
+);
+const close = (actual, expected) => {
+  assert.ok(Number.isFinite(actual), `expected a finite cost, got ${actual}`);
+  assert.ok(Math.abs(actual - expected) <= Math.abs(expected) * 1e-10 + 1e-12,
+    `expected ${expected}, got ${actual}`);
+};
+
+propTest("Preisbasen und Monats-Anfragen bleiben proportional zur inkludierten Nutzung",
+  { maxRuns: 100 },
+  property(pricingInput, ([input, output, cachedRead, cacheWrite, hasWrite, usage, scale]) => {
+    const model = { ...paidModel, input: input / 100, output: output / 100,
+      cachedRead: cachedRead / 100, cachedWrite: hasWrite ? cacheWrite / 100 : null,
+      pattern: { input: 390, cachedRead: 32500, output: 120 },
+      usage: { go: usage, "go-plus": usage * scale } };
+    const weightedCents = 390 * (hasWrite ? (5 * input + 95 * cacheWrite) / 100 : input)
+      + 32500 * cachedRead + 120 * output;
+    const list = weightedCents / 100_000_000;
+    const plus = { ...PLAN, id: "go-plus", priceMonthly: 40, creditsMonthly: 240 };
+    for (const [plan, allowance] of [[PLAN, usage], [plus, usage * scale]]) {
+      close(ssr.requestCost(model, "list", plan), list);
+      close(ssr.requestCost(model, "full", plan) * allowance, list * plan.creditsMonthly);
+      close(ssr.requestCost(model, "paid", plan) * allowance, list * plan.priceMonthly);
+      close(ssr.requestsPerMonth(model, plan) * list, allowance);
+      close(ssr.shareRequests(model, plan), ssr.requestsPerMonth(model, plan));
+    }
+  }).example([[100, 300, 20, 200, false, 15, 4]])
+    .example([[100, 300, 20, 200, true, 15, 4]]),
+);
