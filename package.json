@@ -15,7 +15,6 @@
     "preview": "vite preview",
     "smoke": "node scripts/smoke.mjs",
     "test": "node --test \"tests/**/*.test.mjs\"",
-    "test:browser": "playwright test -c playwright.browser.config.ts",
     "test:screenshots": "playwright test -c playwright.screenshots.config.ts",
     "test:contrast": "playwright test -c playwright.contrast.config.ts",
     "test:console": "playwright test -c playwright.console.config.ts",
