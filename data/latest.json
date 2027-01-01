@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2027-01-01T01:30:33.608Z",
+  "fetchedAt": "2027-01-01T07:04:18.023Z",
   "sourceUrl": "https://opencode.ai/v2/docs/console/go/",
   "modelsSourceUrl": "https://opencode.ai/inference/go/v1/models",
   "freeModelsSourceUrl": "https://opencode.ai/v2/docs/console/models/",
@@ -148,9 +148,9 @@
         "toolCall": true
       },
       "privacy": {
-        "training": true,
-        "retentionDays": false,
-        "validUntil": "2026-12-31"
+        "training": false,
+        "retentionDays": true,
+        "validUntil": "2027-01-31"
       },
       "contextWindow": 1000000,
       "id": "opencode-go/deepseek-v4.1-flash",
@@ -186,9 +186,9 @@
         "toolCall": true
       },
       "privacy": {
-        "training": true,
-        "retentionDays": false,
-        "validUntil": "2026-12-31"
+        "training": false,
+        "retentionDays": true,
+        "validUntil": "2027-01-31"
       },
       "contextWindow": 1000000,
       "id": "opencode-go/deepseek-v4.1-flash",
@@ -223,9 +223,9 @@
         "toolCall": true
       },
       "privacy": {
-        "training": true,
-        "retentionDays": false,
-        "validUntil": "2026-12-31"
+        "training": false,
+        "retentionDays": true,
+        "validUntil": "2027-01-31"
       },
       "contextWindow": 1000000,
       "id": "opencode-go/deepseek-v4-pro",
@@ -260,9 +260,9 @@
         "toolCall": true
       },
       "privacy": {
-        "training": true,
-        "retentionDays": false,
-        "validUntil": "2026-12-31"
+        "training": false,
+        "retentionDays": true,
+        "validUntil": "2027-01-31"
       },
       "contextWindow": 1000000,
       "id": "opencode-go/deepseek-v4-pro",
@@ -1744,9 +1744,8 @@
         "toolCall": true
       },
       "privacy": {
-        "training": true,
-        "retentionDays": false,
-        "validUntil": "2026-12-31"
+        "training": false,
+        "validUntil": "2027-01-31"
       },
       "contextWindow": 1000000,
       "id": "opencode-go/deepseek-v4.1-flash-fast",
@@ -1782,9 +1781,8 @@
         "toolCall": true
       },
       "privacy": {
-        "training": true,
-        "retentionDays": false,
-        "validUntil": "2026-12-31"
+        "training": false,
+        "validUntil": "2027-01-31"
       },
       "contextWindow": 1000000,
       "id": "opencode-go/deepseek-v4.1-flash-fast",
