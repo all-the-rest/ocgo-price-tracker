@@ -215,10 +215,11 @@ Anlass: Go-Doku ohne Preistabellen, Verweis auf `go/v1/models` (Issue #19).
   nicht die Reihenfolge; grün mit leerem Katalog wäre schlimmer).
 
 ## Browser-Konsolen-Test (Playwright, Follow-up zum Smoke-Test)
-- [ ] Playwright-Test, der die Seite im echten Browser lädt und Konsolen-Fehler/pageerrors
+- [x] Playwright-Test, der die Seite im echten Browser lädt und Konsolen-Fehler/pageerrors
   als Fehler wertet (fängt JS-Laufzeitfehler, die Build + `pnpm smoke` nicht sehen).
-  Eigene Suite/config (nicht in die Screenshot-Suite), in CI nach dem Smoke-Step;
-  Browser via Container-Image oder `playwright install`.
+  Eigene Suite/config (`playwright.console.config.ts`, `tests/console-errors/console-errors.spec.ts`),
+  nicht in die Screenshot-Suite; in CI nach dem Smoke-Step (`pnpm test:console`);
+  Prüft den gebauten `dist`-Stand per IPv4-Preview; Browser via `playwright install` / Container-Image.
   → GitHub-Issue: https://github.com/all-the-rest/ocgo-price-tracker/issues/36
 
 ## Entscheidungen 2026-10-14 — Doku-Änderung (CI-Reparatur)
