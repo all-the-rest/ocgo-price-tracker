@@ -40,11 +40,13 @@ test("model detail page loads without console or page errors", async ({ page }) 
   page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
 
   await page.goto("/models/", { waitUntil: "load" });
-  const link = page.locator('a[href^="/models/"]').filter({ hasNot: page.locator('[href="/models/"]') }).first();
-  // Fallback: any model link if the filter above matched nothing.
-  const target = (await link.count()) > 0 ? link : page.locator('a[href^="/models/"]').nth(1);
-  await target.click();
-  await page.waitForLoadState("load");
+  const detailPath = await page.locator('a[href^="/models/"]').evaluateAll((anchors) =>
+    anchors
+      .map((anchor) => new URL((anchor as HTMLAnchorElement).href).pathname)
+      .find((path) => path.replace(/^\/de/, "").split("/").filter(Boolean).length === 2),
+  );
+  expect(detailPath, "model overview links to a model detail page").toBeTruthy();
+  await page.goto(detailPath!, { waitUntil: "load" });
   await page.waitForTimeout(1000);
 
   expect(problems, problems.join("\n")).toEqual([]);
